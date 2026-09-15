@@ -341,7 +341,7 @@ class AulaViewModel: ObservableObject {
                         self.etiquetaAula = aula["etiqueta"] ??? ""
 
                         if self.listenerCola == nil {
-                            self.listenerCola = self.refAula?.collection("cola").addSnapshotListener { [weak self] querySnapshot, error in
+                            self.listenerCola = self.refAula?.collection("cola").addSnapshotListener { [weak self = self] querySnapshot, error in
                                 guard let self = self else { return }
                                 Task { @MainActor in
                                     if let error = error {
