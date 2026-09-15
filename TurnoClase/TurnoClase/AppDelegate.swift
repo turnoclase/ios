@@ -65,12 +65,13 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     // antes de que el usuario interactúe. Así el refresco está listo cuando pulse "conectar".
     func applicationDidBecomeActive(_ application: UIApplication) {
         Task.detached(priority: .background) {
-            // Refrescar el ID token de Auth si el usuario ya está autenticado
+             // Tras días de inactividad el ID token de Auth y el token de App
+             // Check suelen estar caducados. Usamos forcingRefresh para que el
+             // refresco llegue al servidor y esté listo cuando se conecte.
             if let user = Auth.auth().currentUser {
-                _ = try? await user.getIDTokenResult(forcingRefresh: false)
-            }
-            // Refrescar el token de App Check si ha expirado
-            _ = try? await AppCheck.appCheck().token(forcingRefresh: false)
-        }
-    }
+                 _ = try? await user.getIDTokenResult(forcingRefresh: true)
+              }
+             _ = try? await AppCheck.appCheck().token(forcingRefresh: true)
+           }
+      }
 }
