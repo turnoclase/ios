@@ -23,6 +23,7 @@ import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
 import FirebaseFunctions
+import FirebaseAppCheck
 
 import Localize_Swift
 
@@ -184,6 +185,7 @@ class AulaViewModel: ObservableObject {
                     Task { @MainActor in
                         self.uid = resultado.user.uid
                         log.info("Registrado como usuario con UID: \(self.uid ??? "[Desconocido]")")
+                         await self.refrescarTokens()
 
                         let uidAnterior = self.leerUidAnterior()
                         if !uidAnterior.isEmpty && uidAnterior != self.uid {
@@ -668,9 +670,9 @@ class AulaViewModel: ObservableObject {
         // El token puede estar caducado tras días de inactividad aunque uid no sea nil.
         if uid != nil {
             Task { @MainActor in
-                if let user = Auth.auth().currentUser {
-                    _ = try? await user.getIDTokenResult(forcingRefresh: false)
-                }
+                 // El token de App Check (y el de Auth) puede seguir caducado
+                 // tras días de inactividad; forzamos la renovación de ambos.
+                  await self.refrescarTokens()
                 let codigoAulaConectada = UserDefaults.standard.string(forKey: "codigoAulaConectada") ?? ""
                 let pinConectada = UserDefaults.standard.string(forKey: "pinConectada") ?? ""
                 if !codigoAulaConectada.isEmpty, !pinConectada.isEmpty {
@@ -730,6 +732,7 @@ class AulaViewModel: ObservableObject {
                 Task { @MainActor in
                     self.uid = resultado.user.uid
                     log.info("Registrado como usuario con UID: \(self.uid ??? "[Desconocido]")")
+                         await self.refrescarTokens()
 
                     // Aplicar la misma lógica de uidAnterior que en iniciar()
                     let uidAnterior = self.leerUidAnterior()
@@ -899,6 +902,19 @@ class AulaViewModel: ObservableObject {
             n -= 1
         }
     }
+
+    // MARK: - Tokens de autenticación
+
+    // Forzar la renovación de los tokens de App Check y Auth contra el servidor.
+    // Tras días de inactividad pueden estar caducados; forzamos la renovación para que
+    // las siguientes peticiones no fallen con un token expirado y no sea necesario
+    // cerrar y reabrir la app.
+   private func refrescarTokens() async {
+         _ = try? await AppCheck.appCheck().token(forcingRefresh: true)
+         if let user = Auth.auth().currentUser {
+            _ = try? await user.getIDTokenResult(forcingRefresh: true)
+          }
+       }
 }
 
 // MARK: - Tipo de alerta
