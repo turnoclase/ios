@@ -22,6 +22,7 @@ import SwiftUI
 
 import FirebaseAuth
 import FirebaseFirestore
+import FirebaseAppCheck
 
 import TurnoClaseShared
 
@@ -187,8 +188,11 @@ class ConexionViewModel: ObservableObject {
                 // Timeout más holgado en arranque en frío: App Check + Auth pueden necesitar
                 // renovar tokens de red simultáneamente tras días de inactividad.
                 let resultado = try await withTimeout(segundos: 20) {
-                    try await Auth.auth().signInAnonymously()
-                }
+                   try await Auth.auth().signInAnonymously()
+                 }
+                 // Tras días de inactividad el token de App Check puede seguir
+                 // caducado; forzamos su renovación antes de reconectar.
+                await refrescarTokens()
                 uid = resultado.user.uid
                 log.info("Registrado como usuario con UID: \(uid ??? "[Desconocido]")")
                 await actualizarAlumno(nombre: nombre)
@@ -331,18 +335,29 @@ class ConexionViewModel: ObservableObject {
         Task {
             do {
                 let resultados = try await refAula.collection("cola")
-                    .whereField("alumno", isEqualTo: uid)
-                    .limit(to: 1)
-                    .getDocuments(source: .server)
+                             .whereField("alumno", isEqualTo: uid)
+                             .limit(to: 1)
+                             .getDocuments(source: .server)
                 procesarCola(resultados)
-            } catch {
+             } catch {
                 log.error("Error al recuperar datos: \(error.localizedDescription)")
                 errorRed = true
                 estadoTurno = .error(mensaje: NSLocalizedString("MENSAJE_ERROR_RED", comment: ""))
                 actualizarUI()
-            }
-        }
-    }
+             }
+         }
+     }
+
+    /// Forzar la renovación de los tokens de App Check y Auth contra el servidor.
+    /// Tras días de inactividad pueden estar caducados y solo se renuevan si se pide
+     /// una renovación forzada; de lo contrario las peticiones siguen con un token
+     /// expirado y fallan hasta que se cierra la app y se arranca de nuevo.
+    private func refrescarTokens() async {
+         _ = try? await AppCheck.appCheck().token(forcingRefresh: true)
+        if let user = Auth.auth().currentUser {
+             _ = try? await user.getIDTokenResult(forcingRefresh: true)
+          }
+      }
 
     private func procesarCola(_ querySnapshot: QuerySnapshot) {
         guard let refAula = refAula, let uid = uid else { return }
@@ -502,8 +517,11 @@ class ConexionViewModel: ObservableObject {
         Task {
             do {
                 let resultado = try await withTimeout(segundos: 20) {
-                    try await Auth.auth().signInAnonymously()
-                }
+                   try await Auth.auth().signInAnonymously()
+                 }
+                 // Tras días de inactividad el token de App Check puede seguir
+                 // caducado; forzamos su renovación antes de reconectar.
+                await refrescarTokens()
                 uid = resultado.user.uid
                 log.info("Registrado como usuario con UID: \(uid ??? "[Desconocido]")")
                 await actualizarAlumno(nombre: nombre)
