@@ -192,7 +192,7 @@ struct CampoTexto: View {
             .autocorrectionDisabled()
             .keyboardType(teclado)
             .submitLabel(botonEnvio)
-            .onChange(of: texto) { nuevo in
+            .onChange(of: texto) { _, nuevo in
                 let procesado: String
                 if forzarMayusculas {
                     procesado = String(nuevo.uppercased().prefix(limite))

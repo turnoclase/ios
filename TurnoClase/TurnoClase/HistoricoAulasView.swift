@@ -36,7 +36,7 @@ private struct DialogoEtiquetaModifier: ViewModifier {
                     TextField(NSLocalizedString("HISTORICO_ETIQUETA_PLACEHOLDER", comment: ""), text: $texto)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.sentences)
-                        .onChange(of: texto) { nuevo in
+                        .onChange(of: texto) { _, nuevo in
                             if nuevo.count > 20 { texto = String(nuevo.prefix(20)) }
                         }
                     Button(NSLocalizedString("GUARDAR", comment: "")) { onGuardar() }
@@ -67,7 +67,7 @@ private struct EtiquetaSheet: View {
                     TextField(NSLocalizedString("HISTORICO_ETIQUETA_PLACEHOLDER", comment: ""), text: $texto)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.sentences)
-                        .onChange(of: texto) { nuevo in
+                        .onChange(of: texto) { _, nuevo in
                             if nuevo.count > 20 { texto = String(nuevo.prefix(20)) }
                         }
                 }

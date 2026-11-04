@@ -90,7 +90,7 @@ struct ContentView: View {
         } message: {
             Text("No se ha podido acceder al aula con los datos proporcionados.".localized())
         }
-        .onChange(of: vm.alertaActiva?.id) { id in
+        .onChange(of: vm.alertaActiva?.id) { _, id in
             if id == AlertaAula.errorConexion.id {
                 mostrarDialogoError = true
                 vm.alertaActiva = nil
@@ -246,13 +246,13 @@ private struct DialogoConexionLegacy: View {
                             .autocapitalization(.allCharacters)
                             .autocorrectionDisabled(true)
                             .keyboardType(.asciiCapable)
-                            .onChange(of: textoCodigo) { v in
+                            .onChange(of: textoCodigo) { _, v in
                                 if v.count > 5 { textoCodigo = String(v.prefix(5)) }
                             }
                             .onSubmit { if puedeConectar { onConectar(textoCodigo, textoPIN) } }
                         TextField("PIN".localized(), text: $textoPIN)
                             .keyboardType(.numberPad)
-                            .onChange(of: textoPIN) { v in
+                            .onChange(of: textoPIN) { _, v in
                                 if v.count > 4 { textoPIN = String(v.prefix(4)) }
                             }
                             .onSubmit { if puedeConectar { onConectar(textoCodigo, textoPIN) } }
@@ -303,13 +303,13 @@ private struct DialogoConexion26: View {
                         .autocapitalization(.allCharacters)
                         .autocorrectionDisabled(true)
                         .keyboardType(.asciiCapable)
-                        .onChange(of: textoCodigo) { v in
+                        .onChange(of: textoCodigo) { _, v in
                             if v.count > 5 { textoCodigo = String(v.prefix(5)) }
                         }
                         .onSubmit { if puedeConectar { onConectar(textoCodigo, textoPIN) } }
                     TextField("PIN".localized(), text: $textoPIN)
                         .keyboardType(.numberPad)
-                        .onChange(of: textoPIN) { v in
+                        .onChange(of: textoPIN) { _, v in
                             if v.count > 4 { textoPIN = String(v.prefix(4)) }
                         }
                         .onSubmit { if puedeConectar { onConectar(textoCodigo, textoPIN) } }
@@ -381,7 +381,7 @@ private struct DialogoEtiquetaLegacy: View {
                         TextField("Etiqueta".localized(), text: $textoEtiqueta)
                             .autocapitalization(.sentences)
                             .keyboardType(.asciiCapable)
-                            .onChange(of: textoEtiqueta) { v in
+                            .onChange(of: textoEtiqueta) { _, v in
                                 if v.count > 50 { textoEtiqueta = String(v.prefix(50)) }
                             }
                             .onSubmit { if puedeGuardar { onGuardar(textoEtiqueta) } }
@@ -431,7 +431,7 @@ private struct DialogoEtiqueta26: View {
                     TextField("Etiqueta".localized(), text: $textoEtiqueta)
                         .autocapitalization(.sentences)
                         .keyboardType(.asciiCapable)
-                        .onChange(of: textoEtiqueta) { v in
+                        .onChange(of: textoEtiqueta) { _, v in
                             if v.count > 50 { textoEtiqueta = String(v.prefix(50)) }
                         }
                         .onSubmit { if puedeGuardar { onGuardar(textoEtiqueta) } }
