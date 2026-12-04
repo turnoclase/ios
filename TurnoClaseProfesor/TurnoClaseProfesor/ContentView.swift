@@ -52,34 +52,62 @@ struct ContentView: View {
             let dosPaneles = hSizeClass == .regular && geo.size.width >= geo.size.height
 
             if dosPaneles {
-                // Cada pane ocupa exactamente la mitad del espacio: el divisor
-                // queda centrado en la bisagra.
-                let leftWidth = geo.size.width / 2
+                // Pantalla completa (iPhone Duo: ventana + insets laterales/inferiores).
+                // El panel de la cola ocupa exactamente la mitad izquierda de
+                // la pantalla completa (el divisor queda centrado en la bisagra).
+                let pantalla = CGRect(
+                    x: -geo.safeAreaInsets.leading,
+                    y: -geo.safeAreaInsets.top,
+                    width: geo.size.width + geo.safeAreaInsets.leading + geo.safeAreaInsets.trailing,
+                    height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
+                )
+                let mitad = pantalla.width / 2
+                // Altura visible del panel: de la parte superior de la safe area
+                // hasta el borde inferior de la pantalla (así la cabecera nunca
+                // queda tapada por la barra de estado).
+                let panelAltura = geo.size.height + geo.safeAreaInsets.bottom
+                // Altura del pane del círculo: misma altura visible que el panel
+                // de la cola (de la parte superior de la safe area hasta el borde
+                // inferior de la pantalla).
+                let paneRect = CGRect(
+                    x: pantalla.minX + mitad,
+                    y: 0,
+                    width: mitad,
+                    height: panelAltura
+                )
 
-                HStack(spacing: 0) {
+                ZStack {
+                    Color(.systemBackground).ignoresSafeArea()
+
+                    // Cola de espera — exactamente la mitad izquierda de la pantalla
                     ColaPanel(vm: vm)
-                        .frame(width: leftWidth)
+                        .frame(width: mitad, height: panelAltura)
+                        .position(x: pantalla.minX + mitad / 2, y: panelAltura / 2)
 
+                    // Divisor centrado en la bisagra
                     Rectangle()
                         .fill(Color.secondary.opacity(0.25))
-                        .frame(width: 1)
+                        .frame(width: 1, height: panelAltura)
+                        .position(x: pantalla.minX + mitad, y: panelAltura / 2)
 
+                    // Círculo centrado en la mitad derecha
                     PantallaCirculo(
                         vm: vm,
                         opacidadBotonSiguiente: $opacidadBotonSiguiente,
                         onMostrarMenu: { mostrarMenuAcciones = true },
                         onMostrarCola: {},
-                        usarVentanaReal: false
+                        usarVentanaReal: false,
+                        pantallaRect: paneRect
                     )
                 }
-                .background(Color(.systemBackground).ignoresSafeArea())
             } else {
                 PantallaCirculo(
                     vm: vm,
                     opacidadBotonSiguiente: $opacidadBotonSiguiente,
                     onMostrarMenu: { mostrarMenuAcciones = true },
                     onMostrarCola: { mostrarListaCola = true },
-                    usarVentanaReal: true
+                    usarVentanaReal: true,
+                    pantallaRect: nil
                 )
             }
         }
@@ -755,13 +783,28 @@ private struct PantallaCirculo: View {
     /// true = usar la ventana completa (comportamiento actual). false = el
     /// círculo se centra en el marco del pane (modo dividido).
     let usarVentanaReal: Bool
+    /// Rectángulo explícito sobre el que centrar el círculo y calcular su
+    /// tamaño (en coordenadas del contenedor). Si es nil, se deriva de la
+    /// ventana completa (comportamiento por defecto).
+    let pantallaRect: CGRect?
 
     var body: some View {
         GeometryReader { geo in
+            let explicit = pantallaRect != nil
+            let pantallaRect = pantallaRect ?? CGRect(
+                x: -geo.safeAreaInsets.leading,
+                y: -geo.safeAreaInsets.top,
+                width: geo.size.width + geo.safeAreaInsets.leading + geo.safeAreaInsets.trailing,
+                height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
+            )
+            // En single-pane el tamaño del círculo se calcula sobre la ventana;
+            // en dividido, sobre el pane.
+            let sizeBase = explicit ? pantallaRect.size : geo.size
             let regiones = usarVentanaReal ? regionesReservadas(geo: geo) : (occlusion: [], division: [])
             let layout = LayoutCirculo.calcular(
-                size: geo.size,
-                safeAreaInsets: usarVentanaReal ? geo.safeAreaInsets : EdgeInsets(),
+                size: sizeBase,
+                safeAreaInsets: EdgeInsets(),
+                pantalla: pantallaRect,
                 tamanoBoton: 72,
                 occlusionFrames: regiones.occlusion,
                 divisionFrames: regiones.division
@@ -774,8 +817,13 @@ private struct PantallaCirculo: View {
             let yPageControl = min(centroY + radio + 40, layout.areaRect.maxY - 13)
 
             ZStack {
-                Color(.systemBackground)
-                    .ignoresSafeArea()
+                // El fondo se dibuja una vez por la pantalla completa fuera del
+                // pane (en el modo de dos paneles, el fondo lo dibuja el panel
+                // exterior). En single-pane lo dibuja este componente.
+                if usarVentanaReal {
+                    Color(.systemBackground)
+                        .ignoresSafeArea()
+                }
 
                 // Círculo principal amarillo
                 ZStack {
@@ -978,7 +1026,7 @@ private struct ColaContenido: View {
     }
 }
 
-/// Panel de la cola de espera del lado derecho en el modo de división.
+/// Panel de la cola de espera del lado izquierdo en el modo de división.
 /// Se muestra siempre visible (no es un sheet).
 private struct ColaPanel: View {
     @ObservedObject var vm: AulaViewModel
@@ -988,14 +1036,18 @@ private struct ColaPanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
+            ZStack(alignment: .center) {
                 Text("Cola de espera".localized())
                     .font(.headline)
-                Spacer()
-                if !vm.alumnosEnCola.isEmpty {
-                    Button(modoEdicion == .active ? "Hecho".localized() : "Editar".localized()) {
-                        withAnimation {
-                            modoEdicion = modoEdicion == .active ? .inactive : .active
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                HStack(alignment: .center) {
+                    Spacer()
+                    if !vm.alumnosEnCola.isEmpty {
+                        Button(modoEdicion == .active ? "Hecho".localized() : "Editar".localized()) {
+                            withAnimation {
+                                modoEdicion = modoEdicion == .active ? .inactive : .active
+                            }
                         }
                     }
                 }
