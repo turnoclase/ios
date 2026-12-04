@@ -47,21 +47,23 @@ struct ContentView: View {
     var body: some View {
         GeometryReader { geo in
             // iPhone Duo desplegado/desplegado parcial e iPad en horizontal:
-            // círculo centrado en la mitad izquierda y cola de espera a la derecha, siempre visible.
+            // cola de espera a la izquierda (exactamente la mitad) y círculo
+            // centrado a la derecha, para que al abrir el Duo se vea lo principal.
             let dosPaneles = hSizeClass == .regular && geo.size.width >= geo.size.height
-            let regiones = regionesReservadas(geo: geo)
 
             if dosPaneles {
-                // Ancho de cada pane. Si hay una región de división vertical
-                // (pliegue tipo libro), se divide exactamente por el pliegue.
-                let leftWidth: CGFloat = {
-                    if let div = regiones.division.first, div.width < div.height {
-                        return max(0, div.minX)
-                    }
-                    return geo.size.width / 2
-                }()
+                // Cada pane ocupa exactamente la mitad del espacio: el divisor
+                // queda centrado en la bisagra.
+                let leftWidth = geo.size.width / 2
 
                 HStack(spacing: 0) {
+                    ColaPanel(vm: vm)
+                        .frame(width: leftWidth)
+
+                    Rectangle()
+                        .fill(Color.secondary.opacity(0.25))
+                        .frame(width: 1)
+
                     PantallaCirculo(
                         vm: vm,
                         opacidadBotonSiguiente: $opacidadBotonSiguiente,
@@ -69,13 +71,6 @@ struct ContentView: View {
                         onMostrarCola: {},
                         usarVentanaReal: false
                     )
-                    .frame(width: leftWidth)
-
-                    Rectangle()
-                        .fill(Color.secondary.opacity(0.25))
-                        .frame(width: 1)
-
-                    ColaPanel(vm: vm)
                 }
                 .background(Color(.systemBackground).ignoresSafeArea())
             } else {
