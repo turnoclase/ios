@@ -47,9 +47,6 @@ public struct LayoutCirculo {
     /// - Parameters:
     ///   - size: Tamaño de la ventana de contenido (`GeometryReader.size`).
     ///   - safeAreaInsets: Safe area insets reportados por el sistema.
-    ///   - pantalla: Rectángulo explícito sobre el que centrar el círculo
-    ///     (en coordenadas del contenedor). Si es nil, se deriva de `size`
-    ///     y `safeAreaInsets` como la pantalla completa.
     ///   - tamanoBoton: Diámetro de los botones colgantes del borde (72 pt).
     ///   - factorTamano: Fracción del tamaño mínimo para el círculo (0.70).
     ///   - offsetOptico: Desplazamiento óptico respecto al centro (8, -12).
@@ -59,7 +56,6 @@ public struct LayoutCirculo {
     public static func calcular(
         size: CGSize,
         safeAreaInsets: EdgeInsets = EdgeInsets(),
-        pantalla: CGRect? = nil,
         tamanoBoton: CGFloat = 72,
         factorTamano: CGFloat = 0.70,
         offsetOptico: CGSize = CGSize(width: 8, height: -12),
@@ -68,7 +64,7 @@ public struct LayoutCirculo {
         divisionFrames: [CGRect] = []
     ) -> LayoutCirculo {
         // Rectángulo de la pantalla completa en coordenadas del contenedor
-        let pantalla = pantalla ?? CGRect(
+        let pantalla = CGRect(
             x: -safeAreaInsets.leading,
             y: -safeAreaInsets.top,
             width: size.width + safeAreaInsets.leading + safeAreaInsets.trailing,
