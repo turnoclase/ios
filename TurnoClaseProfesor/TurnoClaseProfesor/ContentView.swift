@@ -42,13 +42,52 @@ struct ContentView: View {
     // Animación del botón siguiente
     @State private var opacidadBotonSiguiente: Double = 1.0
 
+    @Environment(\.horizontalSizeClass) var hSizeClass: UserInterfaceSizeClass?
+
     var body: some View {
-        PantallaPrincipal(
-            vm: vm,
-            opacidadBotonSiguiente: $opacidadBotonSiguiente,
-            onMostrarMenu: { mostrarMenuAcciones = true },
-            onMostrarCola: { mostrarListaCola = true }
-        )
+        GeometryReader { geo in
+            // iPhone Duo desplegado/desplegado parcial e iPad en horizontal:
+            // círculo centrado en la mitad izquierda y cola de espera a la derecha, siempre visible.
+            let dosPaneles = hSizeClass == .regular && geo.size.width >= geo.size.height
+            let regiones = regionesReservadas(geo: geo)
+
+            if dosPaneles {
+                // Ancho de cada pane. Si hay una región de división vertical
+                // (pliegue tipo libro), se divide exactamente por el pliegue.
+                let leftWidth: CGFloat = {
+                    if let div = regiones.division.first, div.width < div.height {
+                        return max(0, div.minX)
+                    }
+                    return geo.size.width / 2
+                }()
+
+                HStack(spacing: 0) {
+                    PantallaCirculo(
+                        vm: vm,
+                        opacidadBotonSiguiente: $opacidadBotonSiguiente,
+                        onMostrarMenu: { mostrarMenuAcciones = true },
+                        onMostrarCola: {},
+                        usarVentanaReal: false
+                    )
+                    .frame(width: leftWidth)
+
+                    Rectangle()
+                        .fill(Color.secondary.opacity(0.25))
+                        .frame(width: 1)
+
+                    ColaPanel(vm: vm)
+                }
+                .background(Color(.systemBackground).ignoresSafeArea())
+            } else {
+                PantallaCirculo(
+                    vm: vm,
+                    opacidadBotonSiguiente: $opacidadBotonSiguiente,
+                    onMostrarMenu: { mostrarMenuAcciones = true },
+                    onMostrarCola: { mostrarListaCola = true },
+                    usarVentanaReal: true
+                )
+            }
+        }
         .onAppear { vm.iniciar() }
 
         // MARK: - Menú de acciones (sheet nativo, evita bug de constraints en Catalyst)
@@ -713,18 +752,21 @@ private struct MenuAccionesAula: View {
 
 // MARK: - Pantalla principal (layout visual)
 
-private struct PantallaPrincipal: View {
+private struct PantallaCirculo: View {
     @ObservedObject var vm: AulaViewModel
     @Binding var opacidadBotonSiguiente: Double
     let onMostrarMenu: () -> Void
     let onMostrarCola: () -> Void
+    /// true = usar la ventana completa (comportamiento actual). false = el
+    /// círculo se centra en el marco del pane (modo dividido).
+    let usarVentanaReal: Bool
 
     var body: some View {
         GeometryReader { geo in
-            let regiones = regionesReservadas(geo: geo)
+            let regiones = usarVentanaReal ? regionesReservadas(geo: geo) : (occlusion: [], division: [])
             let layout = LayoutCirculo.calcular(
                 size: geo.size,
-                safeAreaInsets: geo.safeAreaInsets,
+                safeAreaInsets: usarVentanaReal ? geo.safeAreaInsets : EdgeInsets(),
                 tamanoBoton: 72,
                 occlusionFrames: regiones.occlusion,
                 divisionFrames: regiones.division
@@ -859,7 +901,129 @@ private struct PantallaPrincipal: View {
     }
 }
 
-// MARK: - Lista de alumnos en cola
+// MARK: - Contenido compartido de la cola de alumnos
+
+/// Contenido del panel de la cola (sin barra de navegación). Compartido entre
+/// el sheet normal (botón "número en cola") y el panel de la derecha en el
+/// modo de división (iPhone Duo desplegado / iPad en horizontal).
+private struct ColaContenido: View {
+    @ObservedObject var vm: AulaViewModel
+    @Binding var modoEdicion: EditMode
+    @Binding var mostrarDialogoVaciar: Bool
+
+    var body: some View {
+        Group {
+            if vm.alumnosEnCola.isEmpty {
+                VStack(spacing: 16) {
+                    Image(systemName: "person.slash")
+                        .font(.system(size: 48))
+                        .foregroundColor(.secondary)
+                    Text("La cola está vacía".localized())
+                        .font(.headline)
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(vm.codigoAula)
+                            .font(.title.bold())
+                        if !vm.etiquetaAula.isEmpty {
+                            Text(vm.etiquetaAula)
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+
+                    List {
+                        ForEach(Array(vm.alumnosEnCola.enumerated()), id: \.element.id) { index, alumno in
+                            HStack(spacing: 12) {
+                                Text("\(index + 1)")
+                                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                                    .foregroundColor(index == 0 ? .white : .black)
+                                    .frame(width: 32, height: 32)
+                                    .background(Circle().foregroundColor(index == 0 ? .azul : .gris))
+                                Text(alumno.nombre)
+                                    .font(.body)
+                            }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button("Borrar".localized(), role: .destructive) {
+                                    vm.eliminarAlumnoDeCola(alumno)
+                                }
+                            }
+                        }
+                        .onDelete { offsets in
+                            for i in offsets {
+                                vm.eliminarAlumnoDeCola(vm.alumnosEnCola[i])
+                            }
+                        }
+                    }
+                    .environment(\.editMode, $modoEdicion)
+
+                    Button(role: .destructive) {
+                        mostrarDialogoVaciar = true
+                    } label: {
+                        Label("Vaciar cola".localized(), systemImage: "trash")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .padding()
+                }
+            }
+        }
+        .alert("Vaciar cola".localized(), isPresented: $mostrarDialogoVaciar) {
+            Button("Vaciar".localized(), role: .destructive) { vm.vaciarCola() }
+            Button("Cancelar".localized(), role: .cancel) {}
+        } message: {
+            Text("Esta acción eliminará a todos los alumnos de la cola de espera.".localized())
+        }
+    }
+}
+
+/// Panel de la cola de espera del lado derecho en el modo de división.
+/// Se muestra siempre visible (no es un sheet).
+private struct ColaPanel: View {
+    @ObservedObject var vm: AulaViewModel
+
+    @State private var modoEdicion: EditMode = .inactive
+    @State private var mostrarDialogoVaciar: Bool = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Text("Cola de espera".localized())
+                    .font(.headline)
+                Spacer()
+                if !vm.alumnosEnCola.isEmpty {
+                    Button(modoEdicion == .active ? "Hecho".localized() : "Editar".localized()) {
+                        withAnimation {
+                            modoEdicion = modoEdicion == .active ? .inactive : .active
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .padding(.bottom, 10)
+
+            Rectangle()
+                .fill(Color.secondary.opacity(0.25))
+                .frame(height: 1)
+
+            ColaContenido(
+                vm: vm,
+                modoEdicion: $modoEdicion,
+                mostrarDialogoVaciar: $mostrarDialogoVaciar
+            )
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - Lista de alumnos en cola (sheet)
 
 struct ListaColaAlumnos: View {
     @ObservedObject var vm: AulaViewModel
@@ -883,68 +1047,11 @@ private struct ListaColaAlumnosLegacy: View {
 
     var body: some View {
         NavigationView {
-            Group {
-                if vm.alumnosEnCola.isEmpty {
-                    VStack(spacing: 16) {
-                        Image(systemName: "person.slash")
-                            .font(.system(size: 48))
-                            .foregroundColor(.secondary)
-                        Text("La cola está vacía".localized())
-                            .font(.headline)
-                            .foregroundColor(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    VStack(alignment: .leading, spacing: 0) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(vm.codigoAula)
-                                .font(.title.bold())
-                            if !vm.etiquetaAula.isEmpty {
-                                Text(vm.etiquetaAula)
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 12)
-                        .padding(.bottom, 8)
-
-                        List {
-                            ForEach(Array(vm.alumnosEnCola.enumerated()), id: \.element.id) { index, alumno in
-                                HStack(spacing: 12) {
-                                    Text("\(index + 1)")
-                                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                                        .foregroundColor(index == 0 ? .white : .black)
-                                        .frame(width: 32, height: 32)
-                                        .background(Circle().foregroundColor(index == 0 ? .azul : .gris))
-                                    Text(alumno.nombre)
-                                        .font(.body)
-                                }
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button("Borrar".localized(), role: .destructive) {
-                                        vm.eliminarAlumnoDeCola(alumno)
-                                    }
-                                }
-                            }
-                            .onDelete { offsets in
-                                for i in offsets {
-                                    vm.eliminarAlumnoDeCola(vm.alumnosEnCola[i])
-                                }
-                            }
-                        }
-                        .environment(\.editMode, $modoEdicion)
-
-                        Button(role: .destructive) {
-                            mostrarDialogoVaciar = true
-                        } label: {
-                            Label("Vaciar cola".localized(), systemImage: "trash")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .padding()
-                    }
-                }
-            }
+            ColaContenido(
+                vm: vm,
+                modoEdicion: $modoEdicion,
+                mostrarDialogoVaciar: $mostrarDialogoVaciar
+            )
             .navigationTitle("Cola de espera".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -961,12 +1068,6 @@ private struct ListaColaAlumnosLegacy: View {
                     }
                 }
             }
-            .alert("Vaciar cola".localized(), isPresented: $mostrarDialogoVaciar) {
-                Button("Vaciar".localized(), role: .destructive) { vm.vaciarCola() }
-                Button("Cancelar".localized(), role: .cancel) {}
-            } message: {
-                Text("Esta acción eliminará a todos los alumnos de la cola de espera.".localized())
-            }
         }
     }
 }
@@ -981,69 +1082,11 @@ private struct ListaColaAlumnos26: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if vm.alumnosEnCola.isEmpty {
-                    VStack(spacing: 16) {
-                        Image(systemName: "person.slash")
-                            .font(.system(size: 48))
-                            .foregroundColor(.secondary)
-                        Text("La cola está vacía".localized())
-                            .font(.headline)
-                            .foregroundColor(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    VStack(alignment: .leading, spacing: 0) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(vm.codigoAula)
-                                .font(.title.bold())
-                            if !vm.etiquetaAula.isEmpty {
-                                Text(vm.etiquetaAula)
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 12)
-                        .padding(.bottom, 8)
-
-                        List {
-                            ForEach(Array(vm.alumnosEnCola.enumerated()), id: \.element.id) { index, alumno in
-                                HStack(spacing: 12) {
-                                    Text("\(index + 1)")
-                                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                                        .foregroundColor(index == 0 ? .white : .black)
-                                        .frame(width: 32, height: 32)
-                                        .background(Circle().foregroundColor(index == 0 ? .azul : .gris))
-                                    Text(alumno.nombre)
-                                        .font(.body)
-                                }
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button("Borrar".localized(), role: .destructive) {
-                                        vm.eliminarAlumnoDeCola(alumno)
-                                    }
-                                }
-                            }
-                            .onDelete { offsets in
-                                for i in offsets {
-                                    vm.eliminarAlumnoDeCola(vm.alumnosEnCola[i])
-                                }
-                            }
-                        }
-                        .environment(\.editMode, $modoEdicion)
-
-                        Button(role: .destructive) {
-                            mostrarDialogoVaciar = true
-                        } label: {
-                            Label("Vaciar cola".localized(), systemImage: "trash")
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 9)
-                        }
-                        .buttonStyle(.bordered)
-                        .padding()
-                    }
-                }
-            }
+            ColaContenido(
+                vm: vm,
+                modoEdicion: $modoEdicion,
+                mostrarDialogoVaciar: $mostrarDialogoVaciar
+            )
             .navigationTitle("Cola de espera".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1059,12 +1102,6 @@ private struct ListaColaAlumnos26: View {
                         }
                     }
                 }
-            }
-            .alert("Vaciar cola".localized(), isPresented: $mostrarDialogoVaciar) {
-                Button("Vaciar".localized(), role: .destructive) { vm.vaciarCola() }
-                Button("Cancelar".localized(), role: .cancel) {}
-            } message: {
-                Text("Esta acción eliminará a todos los alumnos de la cola de espera.".localized())
             }
         }
     }
