@@ -38,16 +38,24 @@ public struct LayoutCirculo {
 
     /// Calcula la geometría del layout del círculo principal.
     ///
+    /// El círculo se centra en toda la pantalla (no solo en la ventana de
+    /// contenido), de modo que permanece visualmente centrado aunque el sistema
+    /// reserve un borde lateral para los controles (p.ej. en la pantalla
+    /// exterior del iPhone Duo). El tamaño se calcula sobre la ventana de
+    /// contenido para que el diseño siga reaccionando al tamaño de pantalla.
+    ///
     /// - Parameters:
-    ///   - size: Tamaño del contenido disponible (`GeometryReader.size`).
+    ///   - size: Tamaño de la ventana de contenido (`GeometryReader.size`).
+    ///   - safeAreaInsets: Safe area insets reportados por el sistema.
     ///   - tamanoBoton: Diámetro de los botones colgantes del borde (72 pt).
-    ///   - factorTamano: Fracción del lado mínimo para el círculo (0.70).
-    ///   - offsetOptico: Desplazamiento óptico respecto al centro del rect (8, -12).
+    ///   - factorTamano: Fracción del tamaño mínimo para el círculo (0.70).
+    ///   - offsetOptico: Desplazamiento óptico respecto al centro (8, -12).
     ///   - margen: Margen mínimo entre el borde del botón y el borde del rect (4 pt).
     ///   - occlusionFrames: Frames de regiones de oclusión activas (cámara frontal, etc.).
     ///   - divisionFrames: Frames de regiones de división activas (pliegue del iPhone Duo).
     public static func calcular(
         size: CGSize,
+        safeAreaInsets: EdgeInsets = EdgeInsets(),
         tamanoBoton: CGFloat = 72,
         factorTamano: CGFloat = 0.70,
         offsetOptico: CGSize = CGSize(width: 8, height: -12),
@@ -55,16 +63,26 @@ public struct LayoutCirculo {
         occlusionFrames: [CGRect] = [],
         divisionFrames: [CGRect] = []
     ) -> LayoutCirculo {
+        // Rectángulo de la pantalla completa en coordenadas del contenedor
+        let pantalla = CGRect(
+            x: -safeAreaInsets.leading,
+            y: -safeAreaInsets.top,
+            width: size.width + safeAreaInsets.leading + safeAreaInsets.trailing,
+            height: size.height + safeAreaInsets.top + safeAreaInsets.bottom
+        )
+
         let rect = aplicarRegionesReservadas(
-            base: CGRect(origin: .zero, size: size),
+            base: pantalla,
             occlusionFrames: occlusionFrames,
             divisionFrames: divisionFrames
         )
 
+        // El círculo + botón sobre el borde deben caber dentro del rectángulo útil.
+        // El tamaño se calcula sobre la ventana de contenido (no sobre toda la pantalla)
+        // para que el diseño siga adaptándose al tamaño de pantalla tal como estaba.
         let dimMin = min(rect.width, rect.height)
-        // El círculo + botón sobre el borde deben caber dentro del rectángulo útil
         let tamanoMaximo = dimMin - 2 * (tamanoBoton / 2 + margen)
-        let tamano = max(0, min(dimMin * factorTamano, tamanoMaximo))
+        let tamano = max(0, min(min(size.width, size.height) * factorTamano, tamanoMaximo))
 
         let radio = tamano / 2
         let centro = CGPoint(

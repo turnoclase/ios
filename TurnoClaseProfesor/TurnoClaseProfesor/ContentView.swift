@@ -724,6 +724,7 @@ private struct PantallaPrincipal: View {
             let regiones = regionesReservadas(geo: geo)
             let layout = LayoutCirculo.calcular(
                 size: geo.size,
+                safeAreaInsets: geo.safeAreaInsets,
                 tamanoBoton: 72,
                 occlusionFrames: regiones.occlusion,
                 divisionFrames: regiones.division
