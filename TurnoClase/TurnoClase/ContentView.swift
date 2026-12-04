@@ -52,10 +52,17 @@ struct ContentView: View {
 
     private var pantallaInicial: some View {
         GeometryReader { geo in
-            let tamanyoCirculo: CGFloat = min(geo.size.width, geo.size.height) * 0.70
+            let regiones = regionesReservadas(geo: geo)
+            let layout = LayoutCirculo.calcular(
+                size: geo.size,
+                tamanoBoton: 72,
+                occlusionFrames: regiones.occlusion,
+                divisionFrames: regiones.division
+            )
+            let tamanyoCirculo = layout.tamanoCirculo
             let tamanyoBoton: CGFloat = 72
-            let centroX = geo.size.width / 2 + 8
-            let centroY = geo.size.height / 2 - 12
+            let centroX = layout.centro.x
+            let centroY = layout.centro.y
 
             ZStack {
                 Color(.systemBackground).ignoresSafeArea()
@@ -160,7 +167,7 @@ struct ContentView: View {
                 }
                 .disabled(!vm.puedeConectar)
                 .opacity(vm.puedeConectar ? 1.0 : 0.4)
-                .position(posicionEnBorde(angulo: 150, centroX: centroX, centroY: centroY, radio: tamanyoCirculo / 2))
+                .position(posicionEnBorde(angulo: 150, centroX: centroX, centroY: centroY, radio: layout.radio))
             }
         }
     }

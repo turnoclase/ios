@@ -721,11 +721,19 @@ private struct PantallaPrincipal: View {
 
     var body: some View {
         GeometryReader { geo in
-            let tamanyoCirculoPrincipal: CGFloat = min(geo.size.width, geo.size.height) * 0.70
+            let regiones = regionesReservadas(geo: geo)
+            let layout = LayoutCirculo.calcular(
+                size: geo.size,
+                tamanoBoton: 72,
+                occlusionFrames: regiones.occlusion,
+                divisionFrames: regiones.division
+            )
+            let tamanyoCirculoPrincipal = layout.tamanoCirculo
             let tamanyoBoton: CGFloat = 72
-            let centroX = geo.size.width / 2 + 8
-            let centroY = geo.size.height / 2 - 12
-            let radio = tamanyoCirculoPrincipal / 2
+            let centroX = layout.centro.x
+            let centroY = layout.centro.y
+            let radio = layout.radio
+            let yPageControl = min(centroY + radio + 40, layout.areaRect.maxY - 13)
 
             ZStack {
                 Color(.systemBackground)
@@ -844,7 +852,7 @@ private struct PantallaPrincipal: View {
                     }
                 }
                 .frame(width: 243)
-                .position(x: centroX, y: centroY + tamanyoCirculoPrincipal / 2 + 40)
+                .position(x: centroX, y: yPageControl)
             }
         }
     }

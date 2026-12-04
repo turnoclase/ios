@@ -16,6 +16,7 @@
 		41DF9F5A2F71FD34005FED7C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 41DF9F592F71FD34005FED7C /* Assets.xcassets */; };
 		41DF9F5C2F71FF06005FED7C /* Colores.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41DF9F5B2F71FF03005FED7C /* Colores.swift */; };
 		DECA36A194A347DCBF3512FC /* CirculoUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69E0E42F9CBF4A7A9D0B222B /* CirculoUI.swift */; };
+		318C090739544CF881B6295F /* LayoutCirculo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 318C090739544CF881B6295E /* LayoutCirculo.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,6 +42,7 @@
 		41DF9F592F71FD34005FED7C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		41DF9F5B2F71FF03005FED7C /* Colores.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colores.swift; sourceTree = "<group>"; };
 		69E0E42F9CBF4A7A9D0B222B /* CirculoUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CirculoUI.swift; sourceTree = "<group>"; };
+		318C090739544CF881B6295E /* LayoutCirculo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutCirculo.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -88,6 +90,7 @@
 				413592B9221F80080089E71C /* Nombres.swift */,
 				41B50727221F883C00D12D33 /* OperadorOpcional.swift */,
 				69E0E42F9CBF4A7A9D0B222B /* CirculoUI.swift */,
+				318C090739544CF881B6295E /* LayoutCirculo.swift */,
 				413592A2221F7FC30089E71C /* TurnoClaseShared.h */,
 				413592A3221F7FC30089E71C /* Info.plist */,
 				41DF9F592F71FD34005FED7C /* Assets.xcassets */,
@@ -219,6 +222,7 @@
 			files = (
 				41B50728221F883C00D12D33 /* OperadorOpcional.swift in Sources */,
 				DECA36A194A347DCBF3512FC /* CirculoUI.swift in Sources */,
+				318C090739544CF881B6295F /* LayoutCirculo.swift in Sources */,
 				413592BA221F80080089E71C /* Nombres.swift in Sources */,
 				4182E8582F7C5830009A035D /* KeychainHelper.swift in Sources */,
 				41DF9F5C2F71FF06005FED7C /* Colores.swift in Sources */,

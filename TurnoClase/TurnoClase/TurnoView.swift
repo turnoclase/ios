@@ -25,11 +25,18 @@ struct TurnoView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let tamanyoCirculo: CGFloat = min(geo.size.width, geo.size.height) * 0.70
+            let regiones = regionesReservadas(geo: geo)
+            let layout = LayoutCirculo.calcular(
+                size: geo.size,
+                tamanoBoton: 72,
+                occlusionFrames: regiones.occlusion,
+                divisionFrames: regiones.division
+            )
+            let tamanyoCirculo = layout.tamanoCirculo
             let tamanyoBoton: CGFloat = 72
-            let centroX = geo.size.width / 2 + 8
-            let centroY = geo.size.height / 2 - 12
-            let radio = tamanyoCirculo / 2
+            let centroX = layout.centro.x
+            let centroY = layout.centro.y
+            let radio = layout.radio
 
             ZStack {
                 Color(.systemBackground).ignoresSafeArea()
