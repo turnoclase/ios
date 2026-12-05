@@ -61,9 +61,9 @@ struct ContentView: View {
             // hasta el borde inferior de la pantalla (así la cabecera nunca
             // queda tapada por la barra de estado).
             let panelAltura = geo.size.height + geo.safeAreaInsets.bottom
-            // Pane del círculo (tamaño): exactamente la mitad derecha de la
-            // pantalla, para que el tamaño del círculo sea el mismo en la
-            // pantalla principal y en el modo dividido.
+            // Pane del círculo (modo dividido): exactamente la mitad derecha
+            // de la pantalla, para que el tamaño del círculo sea el mismo
+            // en la pantalla principal y en el modo dividido.
             let paneRect = CGRect(
                 x: pantalla.minX + mitad,
                 y: 0,
@@ -104,8 +104,9 @@ struct ContentView: View {
                 }
             } else {
                 // Pantalla principal (iPhone Duo en vertical / iPad en vertical):
-                // el círculo ocupa TODO el ancho de la pantalla (misma altura
-                // visible), pero con el mismo tamaño que el pane del modo dividido.
+                // el círculo ocupa TODO el ancho de la pantalla y se calcula
+                // sobre toda la pantalla, para que el tamaño del círculo sea el
+                // mismo que en el modo dividido.
                 ZStack {
                     Color(.systemBackground).ignoresSafeArea()
 
@@ -121,7 +122,7 @@ struct ContentView: View {
                             width: pantalla.width,
                             height: panelAltura
                         ),
-                        sizePane: paneRect
+                        sizePane: nil
                     )
                 }
             }

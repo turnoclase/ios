@@ -92,9 +92,6 @@ public struct LayoutCirculo {
         // más pequeño que el área de posición (p.ej. el pane del modo dividido).
         let sizePane = sizePane ?? rect
 
-        // El círculo + botón sobre el borde deben caber dentro del rectángulo útil.
-        // El tamaño se calcula sobre la ventana de contenido (no sobre toda la pantalla)
-        // para que el diseño siga adaptándose al tamaño de pantalla tal como estaba.
         let dimMin = min(sizePane.width, sizePane.height)
         let tamanoMaximo = dimMin - 2 * (tamanoBoton / 2 + margen)
         let tamano = max(0, min(min(size.width, size.height) * factorTamano, tamanoMaximo))
