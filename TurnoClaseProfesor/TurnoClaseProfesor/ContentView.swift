@@ -1025,7 +1025,8 @@ private struct ColaContenido: View {
                         }
                     }
                     .environment(\.editMode, $modoEdicion)
-
+                    .contentMargins(20)
+ 
                     Button(role: .destructive) {
                         mostrarDialogoVaciar = true
                     } label: {
@@ -1034,6 +1035,7 @@ private struct ColaContenido: View {
                     }
                     .buttonStyle(.bordered)
                     .padding()
+                    .padding(.bottom,20)
                 }
             }
         }
