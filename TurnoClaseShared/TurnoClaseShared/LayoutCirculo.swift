@@ -50,6 +50,11 @@ public struct LayoutCirculo {
     ///   - pantalla: Rectángulo explícito sobre el que centrar el círculo
     ///     (en coordenadas del contenedor). Si es nil, se deriva de `size`
     ///     y `safeAreaInsets` como la pantalla completa.
+    ///   - sizePane: Rectángulo explícito sobre el que calcular el tamaño del
+    ///     círculo (dimMin y factor de tamaño). Si es nil, se usa el rectángulo
+    ///     de `pantalla`. Permite que el círculo se centre en una zona más
+    ///     ancha (p.ej. toda la pantalla) con el tamaño del pane más pequeño
+    ///     (p.ej. la mitad derecha del modo dividido).
     ///   - tamanoBoton: Diámetro de los botones colgantes del borde (72 pt).
     ///   - factorTamano: Fracción del tamaño mínimo para el círculo (0.70).
     ///   - offsetOptico: Desplazamiento óptico respecto al centro (8, -12).
@@ -60,6 +65,7 @@ public struct LayoutCirculo {
         size: CGSize,
         safeAreaInsets: EdgeInsets = EdgeInsets(),
         pantalla: CGRect? = nil,
+        sizePane: CGRect? = nil,
         tamanoBoton: CGFloat = 72,
         factorTamano: CGFloat = 0.70,
         offsetOptico: CGSize = CGSize(width: 8, height: -12),
@@ -81,10 +87,15 @@ public struct LayoutCirculo {
             divisionFrames: divisionFrames
         )
 
+        // El tamaño se calcula sobre `sizePane` (rectángulo útil para el tamaño),
+        // no sobre `rect` (rectángulo de posición), para que el círculo pueda ser
+        // más pequeño que el área de posición (p.ej. el pane del modo dividido).
+        let sizePane = sizePane ?? rect
+
         // El círculo + botón sobre el borde deben caber dentro del rectángulo útil.
         // El tamaño se calcula sobre la ventana de contenido (no sobre toda la pantalla)
         // para que el diseño siga adaptándose al tamaño de pantalla tal como estaba.
-        let dimMin = min(rect.width, rect.height)
+        let dimMin = min(sizePane.width, sizePane.height)
         let tamanoMaximo = dimMin - 2 * (tamanoBoton / 2 + margen)
         let tamano = max(0, min(min(size.width, size.height) * factorTamano, tamanoMaximo))
 

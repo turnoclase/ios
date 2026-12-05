@@ -46,36 +46,37 @@ struct ContentView: View {
 
     var body: some View {
         GeometryReader { geo in
+            // Pantalla completa (iPhone Duo: ventana + insets laterales/inferiores).
+            // En el modo dividido, la cola ocupa la mitad izquierda; el círculo
+            // usa el resto de la pantalla (todo el ancho en pantalla principal,
+            // la mitad derecha en modo dividido).
+            let pantalla = CGRect(
+                x: -geo.safeAreaInsets.leading,
+                y: -geo.safeAreaInsets.top,
+                width: geo.size.width + geo.safeAreaInsets.leading + geo.safeAreaInsets.trailing,
+                height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
+            )
+            let mitad = pantalla.width / 2
+            // Altura visible del pane: de la parte superior de la safe area
+            // hasta el borde inferior de la pantalla (así la cabecera nunca
+            // queda tapada por la barra de estado).
+            let panelAltura = geo.size.height + geo.safeAreaInsets.bottom
+            // Pane del círculo (tamaño): exactamente la mitad derecha de la
+            // pantalla, para que el tamaño del círculo sea el mismo en la
+            // pantalla principal y en el modo dividido.
+            let paneRect = CGRect(
+                x: pantalla.minX + mitad,
+                y: 0,
+                width: mitad,
+                height: panelAltura
+            )
+
             // iPhone Duo desplegado/desplegado parcial e iPad en horizontal:
             // cola de espera a la izquierda (exactamente la mitad) y círculo
             // centrado a la derecha, para que al abrir el Duo se vea lo principal.
             let dosPaneles = hSizeClass == .regular && geo.size.width >= geo.size.height
 
             if dosPaneles {
-                // Pantalla completa (iPhone Duo: ventana + insets laterales/inferiores).
-                // El panel de la cola ocupa exactamente la mitad izquierda de
-                // la pantalla completa (el divisor queda centrado en la bisagra).
-                let pantalla = CGRect(
-                    x: -geo.safeAreaInsets.leading,
-                    y: -geo.safeAreaInsets.top,
-                    width: geo.size.width + geo.safeAreaInsets.leading + geo.safeAreaInsets.trailing,
-                    height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
-                )
-                let mitad = pantalla.width / 2
-                // Altura visible del panel: de la parte superior de la safe area
-                // hasta el borde inferior de la pantalla (así la cabecera nunca
-                // queda tapada por la barra de estado).
-                let panelAltura = geo.size.height + geo.safeAreaInsets.bottom
-                // Altura del pane del círculo: misma altura visible que el panel
-                // de la cola (de la parte superior de la safe area hasta el borde
-                // inferior de la pantalla).
-                let paneRect = CGRect(
-                    x: pantalla.minX + mitad,
-                    y: 0,
-                    width: mitad,
-                    height: panelAltura
-                )
-
                 ZStack {
                     Color(.systemBackground).ignoresSafeArea()
 
@@ -97,18 +98,32 @@ struct ContentView: View {
                         onMostrarMenu: { mostrarMenuAcciones = true },
                         onMostrarCola: {},
                         usarVentanaReal: false,
-                        pantallaRect: paneRect
+                        pantallaRect: paneRect,
+                        sizePane: nil
                     )
                 }
             } else {
-                PantallaCirculo(
-                    vm: vm,
-                    opacidadBotonSiguiente: $opacidadBotonSiguiente,
-                    onMostrarMenu: { mostrarMenuAcciones = true },
-                    onMostrarCola: { mostrarListaCola = true },
-                    usarVentanaReal: true,
-                    pantallaRect: nil
-                )
+                // Pantalla principal (iPhone Duo en vertical / iPad en vertical):
+                // el círculo ocupa TODO el ancho de la pantalla (misma altura
+                // visible), pero con el mismo tamaño que el pane del modo dividido.
+                ZStack {
+                    Color(.systemBackground).ignoresSafeArea()
+
+                    PantallaCirculo(
+                        vm: vm,
+                        opacidadBotonSiguiente: $opacidadBotonSiguiente,
+                        onMostrarMenu: { mostrarMenuAcciones = true },
+                        onMostrarCola: { mostrarListaCola = true },
+                        usarVentanaReal: false,
+                        pantallaRect: CGRect(
+                            x: pantalla.minX,
+                            y: 0,
+                            width: pantalla.width,
+                            height: panelAltura
+                        ),
+                        sizePane: paneRect
+                    )
+                }
             }
         }
         .onAppear { vm.iniciar() }
@@ -783,28 +798,32 @@ private struct PantallaCirculo: View {
     /// true = usar la ventana completa (comportamiento actual). false = el
     /// círculo se centra en el marco del pane (modo dividido).
     let usarVentanaReal: Bool
-    /// Rectángulo explícito sobre el que centrar el círculo y calcular su
-    /// tamaño (en coordenadas del contenedor). Si es nil, se deriva de la
-    /// ventana completa (comportamiento por defecto).
+    /// Rectángulo explícito sobre el que centrar el círculo (en coordenadas
+    /// del contenedor). Si es nil, se deriva de la ventana completa.
     let pantallaRect: CGRect?
+    /// Rectángulo explícito sobre el que calcular el tamaño del círculo
+    /// (en coordenadas del contenedor). Si es nil, se deriva de `pantallaRect`.
+    let sizePane: CGRect?
 
     var body: some View {
         GeometryReader { geo in
-            let explicit = pantallaRect != nil
             let pantallaRect = pantallaRect ?? CGRect(
                 x: -geo.safeAreaInsets.leading,
                 y: -geo.safeAreaInsets.top,
                 width: geo.size.width + geo.safeAreaInsets.leading + geo.safeAreaInsets.trailing,
                 height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
             )
-            // En single-pane el tamaño del círculo se calcula sobre la ventana;
-            // en dividido, sobre el pane.
-            let sizeBase = explicit ? pantallaRect.size : geo.size
+            // Por defecto el tamaño se calcula sobre el mismo rectángulo de
+            // posición; en la pantalla principal puede calcularse sobre la mitad
+            // derecha para replicar el tamaño del modo dividido.
+            let sizePane = sizePane ?? pantallaRect
+            let sizeBase = sizePane.size
             let regiones = usarVentanaReal ? regionesReservadas(geo: geo) : (occlusion: [], division: [])
             let layout = LayoutCirculo.calcular(
                 size: sizeBase,
                 safeAreaInsets: EdgeInsets(),
                 pantalla: pantallaRect,
+                sizePane: sizePane,
                 tamanoBoton: 72,
                 occlusionFrames: regiones.occlusion,
                 divisionFrames: regiones.division
