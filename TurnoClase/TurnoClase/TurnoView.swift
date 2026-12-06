@@ -40,12 +40,20 @@ struct TurnoView: View {
             ZStack {
                 Color(.systemBackground).ignoresSafeArea()
 
-                if posicionamiento.dosPaneles {
+                if posicionamiento.dosPaneles, let leftRect = posicionamiento.leftRect {
+                    // Panel del histórico de aulas (lado izquierdo)
+                    HistoricoPanel(
+                        historico: $vm.historicoAulas,
+                        onSeleccionar: { aula in vm.codigoAula = aula.codigo }
+                    )
+                    .frame(width: leftRect.width, height: leftRect.height)
+                    .position(x: leftRect.midX, y: leftRect.midY)
+
                     // Divisor centrado en la bisagra (mismo estilo que la app del profesor)
                     Rectangle()
                         .fill(Color.secondary.opacity(0.25))
-                        .frame(width: 1, height: posicionamiento.panelAltura)
-                        .position(x: posicionamiento.divisorX, y: posicionamiento.panelAltura / 2)
+                        .frame(width: 1, height: leftRect.height)
+                        .position(x: leftRect.maxX, y: leftRect.midY)
                 }
 
                 // Círculo gris principal

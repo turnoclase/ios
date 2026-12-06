@@ -90,7 +90,7 @@ private struct EtiquetaSheet: View {
     }
 }
 
-private extension View {
+extension View {
     func dialogoEtiqueta(activo: Binding<Bool>, texto: Binding<String>, onGuardar: @escaping () -> Void) -> some View {
         modifier(DialogoEtiquetaModifier(activo: activo, texto: texto, onGuardar: onGuardar))
     }
@@ -222,7 +222,7 @@ private struct HistoricoAulasViewLegacy: View {
 }
 
 // Fila que lee editMode directamente del entorno de la List
-private struct FilaAulaLegacy: View {
+struct FilaAulaLegacy: View {
     let aula: AulaHistorico
     let onSeleccionar: () -> Void
     let onEtiquetar: () -> Void

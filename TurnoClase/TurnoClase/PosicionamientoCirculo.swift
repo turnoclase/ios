@@ -32,17 +32,25 @@ import TurnoClaseShared
 ///   se centra en toda la pantalla, desde la parte superior de la safe area
 ///   hasta el borde inferior de la pantalla.
 /// - Modo dividido (iPhone Duo desplegado/parcial e iPad en horizontal): el
-///   círculo se centra en la mitad derecha, con el divisor centrado en la bisagra.
+///   círculo se centra en la mitad derecha, con el panel izquierdo y el divisor
+///   centrado en la bisagra.
 struct PosicionamientoCirculo {
     /// Rectángulo sobre el que se centra el círculo (en coordenadas del contenedor).
     let pantallaRect: CGRect
+    /// Rectángulo del panel izquierdo (solo en modo dividido). nil en modo completo.
+    let leftRect: CGRect?
+
     /// true si el modo dividido (círculo en la mitad derecha) está activo.
-    let dosPaneles: Bool
+    var dosPaneles: Bool { leftRect != nil }
+
     /// Coordenada X del divisor centrado en la bisagra (solo en modo dividido).
-    let divisorX: CGFloat
+    var divisorX: CGFloat {
+        leftRect?.maxX ?? pantallaRect.midX
+    }
+
     /// Alto disponible del pane (desde la parte superior de la safe area hasta
     /// el borde inferior de la pantalla).
-    let panelAltura: CGFloat
+    var panelAltura: CGFloat { pantallaRect.height }
 
     /// Calcula la geometría de posicionamiento a partir de la ventana de contenido.
     ///
@@ -84,11 +92,13 @@ struct PosicionamientoCirculo {
                 height: panelAltura
             )
 
+        let leftRect = dosPaneles
+            ? CGRect(x: pantalla.minX, y: 0, width: mitad, height: panelAltura)
+            : nil
+
         return PosicionamientoCirculo(
             pantallaRect: pantallaRect,
-            dosPaneles: dosPaneles,
-            divisorX: pantalla.minX + mitad,
-            panelAltura: panelAltura
+            leftRect: leftRect
         )
     }
 
