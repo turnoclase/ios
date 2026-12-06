@@ -23,16 +23,14 @@ import TurnoClaseShared
 struct TurnoView: View {
     @ObservedObject var vm: ConexionViewModel
 
+    @Environment(\.horizontalSizeClass) var hSizeClass: UserInterfaceSizeClass?
+
     var body: some View {
         GeometryReader { geo in
-            let regiones = regionesReservadas(geo: geo)
-            let layout = LayoutCirculo.calcular(
-                size: geo.size,
-                safeAreaInsets: geo.safeAreaInsets,
-                tamanoBoton: 72,
-                occlusionFrames: regiones.occlusion,
-                divisionFrames: regiones.division
-            )
+            // Posicionamiento idéntico al de la aplicación del profesor:
+            // pantalla completa en vertical; mitad derecha en modo dividido.
+            let posicionamiento = PosicionamientoCirculo.calcular(geo: geo, hSizeClass: hSizeClass)
+            let layout = posicionamiento.layout()
             let tamanyoCirculo = layout.tamanoCirculo
             let tamanyoBoton: CGFloat = 72
             let centroX = layout.centro.x
@@ -41,6 +39,14 @@ struct TurnoView: View {
 
             ZStack {
                 Color(.systemBackground).ignoresSafeArea()
+
+                if posicionamiento.dosPaneles {
+                    // Divisor centrado en la bisagra (mismo estilo que la app del profesor)
+                    Rectangle()
+                        .fill(Color.secondary.opacity(0.25))
+                        .frame(width: 1, height: posicionamiento.panelAltura)
+                        .position(x: posicionamiento.divisorX, y: posicionamiento.panelAltura / 2)
+                }
 
                 // Círculo gris principal
                 ZStack {
