@@ -57,7 +57,8 @@ public struct LayoutCirculo {
     ///     (p.ej. la mitad derecha del modo dividido).
     ///   - tamanoBoton: Diámetro de los botones colgantes del borde (72 pt).
     ///   - factorTamano: Fracción del tamaño mínimo para el círculo (0.70).
-    ///   - offsetOptico: Desplazamiento óptico respecto al centro (8, -12).
+    ///   - offsetOptico: Desplazamiento óptico respecto al centro (por defecto
+    ///     (8, -12) en vertical y (12, -8) en horizontal).
     ///   - margen: Margen mínimo entre el borde del botón y el borde del rect (4 pt).
     ///   - occlusionFrames: Frames de regiones de oclusión activas (cámara frontal, etc.).
     ///   - divisionFrames: Frames de regiones de división activas (pliegue del iPhone Duo).
@@ -68,7 +69,7 @@ public struct LayoutCirculo {
         sizePane: CGRect? = nil,
         tamanoBoton: CGFloat = 72,
         factorTamano: CGFloat = 0.70,
-        offsetOptico: CGSize = CGSize(width: 8, height: -12),
+        offsetOptico: CGSize? = nil,
         margen: CGFloat = 4,
         occlusionFrames: [CGRect] = [],
         divisionFrames: [CGRect] = []
@@ -96,6 +97,10 @@ public struct LayoutCirculo {
         let tamanoMaximo = dimMin - 2 * (tamanoBoton / 2 + margen)
         let tamano = max(0, min(min(size.width, size.height) * factorTamano, tamanoMaximo))
 
+        // Si no se especifica, el desplazamiento óptico se deriva de la
+        // proporción del rectángulo de posición (vertical u horizontal).
+        let offsetOptico = offsetOptico ?? offsetOpticoPorDefecto(rect: rect)
+
         let radio = tamano / 2
         let centro = CGPoint(
             x: rect.midX + offsetOptico.width,
@@ -106,6 +111,21 @@ public struct LayoutCirculo {
     }
 
     // MARK: - Cálculo interno
+
+    /// Desplazamiento óptico por defecto según la proporción del rectángulo de
+    /// posición del círculo.
+    ///
+    /// - Vertical: compensación principalmente vertical (el peso visual está
+    ///   en la parte inferior), (8, -12).
+    /// - Horizontal: compensación principalmente horizontal (el rectángulo es
+    ///   más ancho que alto), (12, -8).
+    static func offsetOpticoPorDefecto(rect: CGRect) -> CGSize {
+        if rect.height > rect.width {
+            return CGSize(width: 8, height: -12)
+        } else {
+            return CGSize(width: 12, height: -8)
+        }
+    }
 
     /// Aplica las regiones reservadas (oclusión y división) al rect base.
     ///
