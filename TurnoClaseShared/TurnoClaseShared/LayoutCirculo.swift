@@ -58,7 +58,7 @@ public struct LayoutCirculo {
     ///   - tamanoBoton: Diámetro de los botones colgantes del borde (72 pt).
     ///   - factorTamano: Fracción del tamaño mínimo para el círculo (0.70).
     ///   - offsetOptico: Desplazamiento óptico respecto al centro (por defecto
-    ///     (8, -12) en vertical y (12, -8) en horizontal).
+    ///     (8, -30) en vertical y (8, -20) en horizontal).
     ///   - margen: Margen mínimo entre el borde del botón y el borde del rect (4 pt).
     ///   - occlusionFrames: Frames de regiones de oclusión activas (cámara frontal, etc.).
     ///   - divisionFrames: Frames de regiones de división activas (pliegue del iPhone Duo).
@@ -115,10 +115,9 @@ public struct LayoutCirculo {
     /// Desplazamiento óptico por defecto según la proporción del rectángulo de
     /// posición del círculo.
     ///
-    /// - Vertical: compensación principalmente vertical (el peso visual está
-    ///   en la parte inferior), (8, -12).
-    /// - Horizontal: compensación principalmente horizontal (el rectángulo es
-    ///   más ancho que alto), (12, -8).
+    /// - Vertical: compensación vertical mayor (el peso visual está en la
+    ///   parte inferior), (8, -30).
+    /// - Horizontal: compensación vertical algo menor, (8, -20).
     static func offsetOpticoPorDefecto(rect: CGRect) -> CGSize {
         if rect.height > rect.width {
             return CGSize(width: 8, height: -30)

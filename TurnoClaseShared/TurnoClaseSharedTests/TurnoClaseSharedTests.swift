@@ -23,7 +23,7 @@ class TurnoClaseSharedTests: XCTestCase {
             size: CGSize(width: 400, height: 700),
             pantalla: CGRect(x: 0, y: 0, width: 400, height: 700)
         )
-        XCTAssertEqual(layout.centro, CGPoint(x: 200 + 8, y: 350 - 12))
+        XCTAssertEqual(layout.centro, CGPoint(x: 200 + 8, y: 350 - 30))
     }
 
     func testCalcularHorizontalUsaOffsetHorizontal() {
@@ -31,7 +31,7 @@ class TurnoClaseSharedTests: XCTestCase {
             size: CGSize(width: 700, height: 400),
             pantalla: CGRect(x: 0, y: 0, width: 700, height: 400)
         )
-        XCTAssertEqual(layout.centro, CGPoint(x: 350 + 12, y: 200 - 8))
+        XCTAssertEqual(layout.centro, CGPoint(x: 350 + 8, y: 200 - 20))
     }
 
     func testCalcularRespetaOffsetOpticoExplicito() {
