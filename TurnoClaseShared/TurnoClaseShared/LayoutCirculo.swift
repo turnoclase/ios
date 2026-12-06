@@ -121,9 +121,9 @@ public struct LayoutCirculo {
     ///   más ancho que alto), (12, -8).
     static func offsetOpticoPorDefecto(rect: CGRect) -> CGSize {
         if rect.height > rect.width {
-            return CGSize(width: 8, height: -12)
+            return CGSize(width: 8, height: -30)
         } else {
-            return CGSize(width: 12, height: -8)
+            return CGSize(width: 8, height: -20)
         }
     }
 
