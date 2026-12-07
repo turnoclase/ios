@@ -39,6 +39,15 @@ enum HistoricoAulas {
     private static let clave = "historicoAulas"
 
     static func cargar() -> [AulaHistorico] {
+
+        // Datos de ejemplo para la previsualización de Xcode
+        if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" {
+            return [
+                AulaHistorico(id: UUID(), codigo: "BE131", etiqueta: "Aula 1"),
+                AulaHistorico(id: UUID(), codigo: "PLG49")
+            ]
+        }
+        
         guard let data = UserDefaults.standard.data(forKey: clave),
               let lista = try? JSONDecoder().decode([AulaHistorico].self, from: data)
         else { return [] }

@@ -166,6 +166,15 @@ class AulaViewModel: ObservableObject {
 
         log.info("Iniciando la aplicación...")
 
+        // Datos de ejemplo para previsualización en Xcode
+        if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" {
+            alumnosEnCola = [
+                AlumnoCola(id: "0", alumnoId: "0", nombre: "Marc Watney", timestamp: nil),
+                AlumnoCola(id: "1", alumnoId: "1", nombre: "Noa Ark", timestamp: nil)
+            ]
+            return
+        }
+
         if UserDefaults.standard.bool(forKey: "FASTLANE_SNAPSHOT") {
             actualizarAulaUI(codigo: "BE131", enCola: 0)
             nombreAlumno = ""
