@@ -44,7 +44,7 @@ struct TurnoView: View {
                     // Panel del histórico de aulas (lado izquierdo)
                     HistoricoPanel(
                         historico: $vm.historicoAulas,
-                        onSeleccionar: { aula in vm.codigoAula = aula.codigo }
+                        onSeleccionar: { aula in vm.cambiarDeAula(codigo: aula.codigo) }
                     )
                     .frame(width: leftRect.width, height: leftRect.height)
                     .position(x: leftRect.midX, y: leftRect.midY)

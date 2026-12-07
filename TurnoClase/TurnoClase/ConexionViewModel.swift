@@ -563,6 +563,65 @@ class ConexionViewModel: ObservableObject {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
+    // MARK: - Cambio rápido de aula
+
+    /// Cambia al aula indicada en el panel histórico: cierra la conexión actual
+    /// (eliminando la posición del aula anterior) y solicita turno en el aula
+    /// nuevo. Permanece en la pantalla de turno, sin volver a la pantalla inicial.
+    func cambiarDeAula(codigo: String) {
+        let codigo = codigo.uppercased()
+        guard codigo != codigoAulaActual else { return }
+
+        log.info("Cambiando de aula: \(codigoAulaActual) -> \(codigo)")
+        desconectarListeners()
+        eliminarPosicionActual()
+
+        // Estado interno para el aula nuevo (mismo flujo que actualizar())
+        pedirTurno = true
+        atendido = false
+        encolando = false
+        ultimaPeticion = nil
+        errorRed = false
+        mostrarError = false
+        estadoTurno = .enCola(posicion: 0)
+        codigoAulaActual = codigo
+        codigoAula = codigo
+        UserDefaults.standard.set(codigo, forKey: "codigoAula")
+        reiniciarCronometro()
+
+        iniciarCarga()
+
+        Task {
+            do {
+                // Timeout más holgado en arranque en frío (App Check + Auth).
+                let resultado = try await withTimeout(segundos: 20) {
+                    try await Auth.auth().signInAnonymously()
+                }
+                await refrescarTokens()
+                uid = resultado.user.uid
+                log.info("Registrado como usuario con UID: \(uid ??? "[Desconocido]")")
+                await actualizarAlumno(nombre: nombreEfectivo)
+                encolarAlumno(codigo: codigo)
+            } catch {
+                log.error("Error al cambiar de aula: \(error.localizedDescription)")
+                errorRed = true
+                estadoTurno = .error(mensaje: NSLocalizedString("MENSAJE_ERROR_RED", comment: ""))
+                mostrarError = true
+                terminarCarga()
+            }
+        }
+    }
+
+    /// Elimina la posición en el aula actual en segundo plano (best-effort).
+    private func eliminarPosicionActual() {
+        guard let refPosicion = refPosicion else { return }
+        Task.detached {
+            try? await withTimeout(segundos: 5) {
+                try await refPosicion.delete()
+            }
+        }
+    }
+
     // MARK: - Abandono de cola
 
     private func abandonarCola() {
