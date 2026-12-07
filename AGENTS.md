@@ -41,6 +41,7 @@ ios/
         ├── CirculoUI.swift          # Componente visual de círculo
         ├── Colores.swift            # Paleta de colores
         ├── KeychainHelper.swift     # Acceso al Keychain
+        ├── ModoDividido.swift       # Detección del modo de pantalla dividida (iPad/macOS)
         ├── Nombres.swift            # Generador de nombres aleatorios (es/en)
         └── OperadorOpcional.swift   # Operadores custom para opcionales
 ```
@@ -67,6 +68,18 @@ xcodebuild -workspace TurnoClase.xcworkspace \
            -scheme TurnoClase \
            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
            test
+
+# Compilar la app del alumno para macOS (Mac Catalyst)
+xcodebuild -workspace TurnoClase.xcworkspace \
+           -scheme TurnoClase \
+           -destination 'platform=macOS' \
+           build
+
+# Compilar la app del profesor para macOS (Mac Catalyst)
+xcodebuild -workspace TurnoClase.xcworkspace \
+           -scheme TurnoClaseProfesor \
+           -destination 'platform=macOS' \
+           build
 
 # Generar strings de localización (desde TurnoClaseProfesor/)
 swift genstrings.swift

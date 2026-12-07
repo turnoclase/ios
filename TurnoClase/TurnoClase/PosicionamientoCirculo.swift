@@ -28,12 +28,12 @@ import TurnoClaseShared
 ///
 /// Replica el cálculo de la aplicación del profesor (`ContentView` /
 /// `PantallaCirculo`):
-/// - Pantalla principal (iPhone Duo en vertical / iPad en vertical): el círculo
-///   se centra en toda la pantalla, desde la parte superior de la safe area
+/// - Pantalla principal (iPhone Duo en vertical / iPad en vertical / macOS en vertical):
+///   el círculo se centra en toda la pantalla, desde la parte superior de la safe area
 ///   hasta el borde inferior de la pantalla.
-/// - Modo dividido (iPhone Duo desplegado/parcial e iPad en horizontal): el
-///   círculo se centra en la mitad derecha, con el panel izquierdo y el divisor
-///   centrado en la bisagra.
+/// - Modo dividido (iPhone Duo desplegado/parcial e iPad en horizontal; en macOS
+///   siempre que la pantalla sea horizontal): el círculo se centra en la mitad
+///   derecha, con el panel izquierdo y el divisor centrado en la bisagra.
 struct PosicionamientoCirculo {
     /// Rectángulo sobre el que se centra el círculo (en coordenadas del contenedor).
     let pantallaRect: CGRect
@@ -81,7 +81,8 @@ struct PosicionamientoCirculo {
 
         // iPhone Duo desplegado/desplegado parcial e iPad en horizontal:
         // el círculo centrado a la derecha, para que al abrir el Duo se vea lo principal.
-        let dosPaneles = hSizeClass == .regular && geo.size.width >= geo.size.height
+        // En macOS (Mac Catalyst) se activa siempre que la pantalla sea horizontal.
+        let dosPaneles = modoPantallaDividida(geo: geo, hSizeClass: hSizeClass)
 
         let pantallaRect = dosPaneles
             ? paneRect

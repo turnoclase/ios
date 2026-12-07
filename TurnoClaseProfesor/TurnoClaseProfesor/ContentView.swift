@@ -74,7 +74,8 @@ struct ContentView: View {
             // iPhone Duo desplegado/desplegado parcial e iPad en horizontal:
             // cola de espera a la izquierda (exactamente la mitad) y círculo
             // centrado a la derecha, para que al abrir el Duo se vea lo principal.
-            let dosPaneles = hSizeClass == .regular && geo.size.width >= geo.size.height
+            // En macOS (Mac Catalyst) se activa siempre que la pantalla sea horizontal.
+            let dosPaneles = modoPantallaDividida(geo: geo, hSizeClass: hSizeClass)
 
             if dosPaneles {
                 ZStack {
