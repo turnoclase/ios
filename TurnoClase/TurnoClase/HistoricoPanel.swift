@@ -47,52 +47,44 @@ struct HistoricoPanel: View {
             : NSLocalizedString("EDITAR", comment: "")
     }
 
+    /// Botón de edición: aspecto Liquid Glass en iOS 26+, texto plano en legacy.
+    @ViewBuilder
+    private var botonEdicion: some View {
+        if #available(iOS 26, *) {
+            Button(textoBoton) {
+                withAnimation {
+                    modoEdicion = modoEdicion == .active ? .inactive : .active
+                }
+            }
+            .buttonStyle(.glass)
+        } else {
+            Button(textoBoton) {
+                withAnimation {
+                    modoEdicion = modoEdicion == .active ? .inactive : .active
+                }
+            }
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            if #available(iOS 26, *) {
-                // Cabecera con aspecto Liquid Glass (iOS 26+): píldora de glass
-                // con título y botón de edición de aspecto glass.
-                HStack(spacing: 8) {
-                    Text(NSLocalizedString("HISTORICO_TITULO", comment: ""))
-                        .font(.headline)
-                        .multilineTextAlignment(.center)
+            // Cabecera plana: el botón de edición lleva aspecto Liquid Glass
+            // en iOS 26+; la barra en sí no.
+            ZStack(alignment: .center) {
+                Text(NSLocalizedString("HISTORICO_TITULO", comment: ""))
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                HStack(alignment: .center) {
                     Spacer()
                     if tieneAulas {
-                        Button(textoBoton) {
-                            withAnimation {
-                                modoEdicion = modoEdicion == .active ? .inactive : .active
-                            }
-                        }
-                        .buttonStyle(.glass)
+                        botonEdicion
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 11)
-                .glassEffect(in: .rect(cornerRadius: 18))
-                .padding(.horizontal, 16)
-                .padding(.top, 18)
-            } else {
-                // Cabecera legacy (iOS < 26)
-                ZStack(alignment: .center) {
-                    Text(NSLocalizedString("HISTORICO_TITULO", comment: ""))
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .multilineTextAlignment(.center)
-                    HStack(alignment: .center) {
-                        Spacer()
-                        if tieneAulas {
-                            Button(textoBoton) {
-                                withAnimation {
-                                    modoEdicion = modoEdicion == .active ? .inactive : .active
-                                }
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 18)
-                .padding(.bottom, 10)
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .padding(.bottom, 10)
 
             Rectangle()
                 .fill(Color.secondary.opacity(0.25))
