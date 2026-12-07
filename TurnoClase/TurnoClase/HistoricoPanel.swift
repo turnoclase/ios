@@ -24,8 +24,9 @@ import TurnoClaseShared
 ///
 /// Misma estética que el panel de cola de la aplicación del profesor: cabecera
 /// con título y botón de edición, divisor de separación y la lista de aulas
-/// con swipe-to-delete. Reutiliza la fila compartida (`FilaAulaLegacy`) y el
-/// diálogo de etiqueta del histórico del sheet.
+/// con swipe-to-delete. La detección legacy/iOS 26+ (cabecera con aspecto
+/// Liquid Glass y filas) es la misma que en el sheet del histórico. Reutiliza
+/// `FilaAulaLegacy`/`FilaAula26` y el diálogo de etiqueta del histórico.
 struct HistoricoPanel: View {
     @Binding var historico: [AulaHistorico]
     /// Llamado al tocar la fila de un aula (sin cerrar ninguna vista).
@@ -36,30 +37,62 @@ struct HistoricoPanel: View {
     @State private var aulaParaEtiquetar: AulaHistorico? = nil
     @State private var textoEtiqueta: String = ""
 
+    /// true si hay aulas en el histórico.
+    private var tieneAulas: Bool { !historico.isEmpty }
+
+    /// Texto del botón de edición (Hecho/Editar).
+    private var textoBoton: String {
+        modoEdicion == .active
+            ? NSLocalizedString("LISTO", comment: "")
+            : NSLocalizedString("EDITAR", comment: "")
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            ZStack(alignment: .center) {
-                Text(NSLocalizedString("HISTORICO_TITULO", comment: ""))
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .multilineTextAlignment(.center)
-                HStack(alignment: .center) {
+            if #available(iOS 26, *) {
+                // Cabecera con aspecto Liquid Glass (iOS 26+): píldora de glass
+                // con título y botón de edición de aspecto glass.
+                HStack(spacing: 8) {
+                    Text(NSLocalizedString("HISTORICO_TITULO", comment: ""))
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
                     Spacer()
-                    if !historico.isEmpty {
-                        Button(modoEdicion == .active
-                            ? NSLocalizedString("LISTO", comment: "")
-                            : NSLocalizedString("EDITAR", comment: ""))
-                        {
+                    if tieneAulas {
+                        Button(textoBoton) {
                             withAnimation {
                                 modoEdicion = modoEdicion == .active ? .inactive : .active
                             }
                         }
+                        .buttonStyle(.glass)
                     }
                 }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 11)
+                .glassEffect(in: .rect(cornerRadius: 18))
+                .padding(.horizontal, 16)
+                .padding(.top, 18)
+            } else {
+                // Cabecera legacy (iOS < 26)
+                ZStack(alignment: .center) {
+                    Text(NSLocalizedString("HISTORICO_TITULO", comment: ""))
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
+                    HStack(alignment: .center) {
+                        Spacer()
+                        if tieneAulas {
+                            Button(textoBoton) {
+                                withAnimation {
+                                    modoEdicion = modoEdicion == .active ? .inactive : .active
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 18)
+                .padding(.bottom, 10)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 18)
-            .padding(.bottom, 10)
 
             Rectangle()
                 .fill(Color.secondary.opacity(0.25))
@@ -99,20 +132,41 @@ struct HistoricoPanel: View {
     private var listaAulas: some View {
         List {
             ForEach($historico) { $aula in
-                FilaAulaLegacy(
-                    aula: aula,
-                    onSeleccionar: {
-                        onSeleccionar(aula)
-                    },
-                    onEtiquetar: {
-                        aulaParaEtiquetar = aula
-                        textoEtiqueta = aula.etiqueta
-                        mostrarAlerta = true
+                if #available(iOS 26, *) {
+                    FilaAula26(
+                        aula: aula,
+                        onSeleccionar: {
+                            onSeleccionar(aula)
+                        },
+                        onEtiquetar: {
+                            aulaParaEtiquetar = aula
+                            textoEtiqueta = aula.etiqueta
+                            mostrarAlerta = true
+                        }
+                    )
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            eliminar(aula)
+                        } label: {
+                            Label(NSLocalizedString("ELIMINAR", comment: ""), systemImage: "trash")
+                        }
                     }
-                )
-                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                    Button(NSLocalizedString("ELIMINAR", comment: ""), role: .destructive) {
-                        eliminar(aula)
+                } else {
+                    FilaAulaLegacy(
+                        aula: aula,
+                        onSeleccionar: {
+                            onSeleccionar(aula)
+                        },
+                        onEtiquetar: {
+                            aulaParaEtiquetar = aula
+                            textoEtiqueta = aula.etiqueta
+                            mostrarAlerta = true
+                        }
+                    )
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(NSLocalizedString("ELIMINAR", comment: ""), role: .destructive) {
+                            eliminar(aula)
+                        }
                     }
                 }
             }

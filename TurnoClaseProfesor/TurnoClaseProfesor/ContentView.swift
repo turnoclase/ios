@@ -1056,27 +1056,58 @@ private struct ColaPanel: View {
     @State private var modoEdicion: EditMode = .inactive
     @State private var mostrarDialogoVaciar: Bool = false
 
+    /// true si hay alumnos en la cola.
+    private var tieneAlumnos: Bool { !vm.alumnosEnCola.isEmpty }
+
+    /// Texto del botón de edición (Hecho/Editar).
+    private var textoBoton: String { modoEdicion == .active ? "Hecho".localized() : "Editar".localized() }
+
     var body: some View {
         VStack(spacing: 0) {
-            ZStack(alignment: .center) {
-                Text("Cola de espera".localized())
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .multilineTextAlignment(.center)
-                HStack(alignment: .center) {
+            if #available(iOS 26, *) {
+                // Cabecera con aspecto Liquid Glass (iOS 26+): píldora de glass
+                // con título y botón de edición de aspecto glass.
+                HStack(spacing: 8) {
+                    Text("Cola de espera".localized())
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
                     Spacer()
-                    if !vm.alumnosEnCola.isEmpty {
-                        Button(modoEdicion == .active ? "Hecho".localized() : "Editar".localized()) {
+                    if tieneAlumnos {
+                        Button(textoBoton) {
                             withAnimation {
                                 modoEdicion = modoEdicion == .active ? .inactive : .active
                             }
                         }
+                        .buttonStyle(.glass)
                     }
                 }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 11)
+                .glassEffect(in: .rect(cornerRadius: 18))
+                .padding(.horizontal, 16)
+                .padding(.top, 18)
+            } else {
+                // Cabecera legacy (iOS < 26)
+                ZStack(alignment: .center) {
+                    Text("Cola de espera".localized())
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
+                    HStack(alignment: .center) {
+                        Spacer()
+                        if tieneAlumnos {
+                            Button(textoBoton) {
+                                withAnimation {
+                                    modoEdicion = modoEdicion == .active ? .inactive : .active
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 18)
+                .padding(.bottom, 10)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 18)
-            .padding(.bottom, 10)
 
             Rectangle()
                 .fill(Color.secondary.opacity(0.25))

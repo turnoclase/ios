@@ -372,7 +372,7 @@ private struct HistoricoAulasView26: View {
 }
 
 @available(iOS 26, *)
-private struct FilaAula26: View {
+struct FilaAula26: View {
     let aula: AulaHistorico
     let onSeleccionar: () -> Void
     let onEtiquetar: () -> Void
