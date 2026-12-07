@@ -114,8 +114,10 @@ struct ContentView: View {
                             .onSubmit { campoActivo = .nombre }
                             .frame(height: 36)
 
-                            // Icono de histórico (solo si hay aulas guardadas)
-                            if !vm.historicoAulas.isEmpty {
+                            // Icono de histórico (solo si hay aulas guardadas;
+                            // en modo dividido no hace falta: el panel izquierdo
+                            // ya muestra el histórico, para no duplicarlo)
+                            if !posicionamiento.dosPaneles && !vm.historicoAulas.isEmpty {
                                 Button {
                                     campoActivo = nil
                                     mostrandoHistorico = true
