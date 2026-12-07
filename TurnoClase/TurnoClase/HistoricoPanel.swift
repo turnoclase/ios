@@ -173,6 +173,7 @@ struct HistoricoPanel: View {
             }
         }
         .environment(\.editMode, $modoEdicion)
+        .contentMargins(20)
     }
 
     private func eliminar(_ aula: AulaHistorico) {
