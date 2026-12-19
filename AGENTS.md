@@ -1,6 +1,6 @@
 # AGENTS.md — TurnoClase iOS
 
-> **Fuente de verdad funcional:** el store `specs` vive en `../specs/` (`openspec store list`).
+> **Fuente de verdad funcional:** el store `turnoclase-specs` vive en `../specs/` (`openspec store list`).
 > Los specs de este repo son:
 > - `../specs/openspec/specs/autenticacion-anonima/spec.md`
 > - `../specs/openspec/specs/modelo-de-datos/spec.md`
