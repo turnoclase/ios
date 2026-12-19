@@ -178,6 +178,7 @@ class ConexionViewModel: ObservableObject {
         encolando = false
         ultimaPeticion = nil   // Limpiar para que el tiempo de espera sea por aula
         iniciarCarga()
+        mostrandoTurno = true   // Transición inmediata, sin esperar a la red
         mostrarError = false
         errorRed = false
         estadoTurno = .enCola(posicion: 0)
@@ -195,14 +196,12 @@ class ConexionViewModel: ObservableObject {
                 await refrescarTokens()
                 uid = resultado.user.uid
                 log.info("Registrado como usuario con UID: \(uid ??? "[Desconocido]")")
-                await actualizarAlumno(nombre: nombre)
+                Task { await actualizarAlumno(nombre: nombre) }
                 encolarAlumno(codigo: codigo)
-                mostrandoTurno = true
             } catch {
                 log.error("Error de inicio de sesión: \(error.localizedDescription)")
                 errorRed = true
                 estadoTurno = .error(mensaje: NSLocalizedString("MENSAJE_ERROR_RED", comment: ""))
-                mostrandoTurno = true
                 actualizarUI()
             }
         }
