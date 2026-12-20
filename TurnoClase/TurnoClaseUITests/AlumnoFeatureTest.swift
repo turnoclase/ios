@@ -23,9 +23,9 @@ class AlumnoFeatureTest: XCTestCase {
         app.launchArguments = ["-useEmulators", "-resetTestState", "-ApplePersistenceIgnoreState", "YES", "-AppleLanguages", "(en)"]
         app.launch()
 
-        // 2. Leer el código del campo aula tal como lo muestra la app
-        //    (valor persistido o prellenado DEBUG) y sembrar un aula con él
-        let codigoAula = try await esperarCodigoDelCampo(app, timeout: 15)
+        // 2. Usar un aula única para no interferir con otros tests del emulador
+        let codigoAula = String(UUID().uuidString.prefix(5))
+        try await escribirCodigoAula(app, codigo: codigoAula, timeout: 15)
         _ = try await sembrarAula(codigo: codigoAula)
 
         // 3. Pulsar "conectar" — la app muestra la pantalla de turno
@@ -108,16 +108,17 @@ class AlumnoFeatureTest: XCTestCase {
 
     // MARK: - Helpers
 
-    private func esperarCodigoDelCampo(_ app: XCUIApplication, timeout: TimeInterval) async throws -> String {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            let campo = app.descendants(matching: .any).matching(identifier: "campoAula").firstMatch
-            if let valor = campo.value as? String, valor.count == 5 {
-                return valor
-            }
-            try await Task.sleep(nanoseconds: 500_000_000)
+    private func escribirCodigoAula(_ app: XCUIApplication, codigo: String, timeout: TimeInterval) async throws {
+        let campo = app.descendants(matching: .any).matching(identifier: "campoAula").firstMatch
+        guard campo.waitForExistence(timeout: timeout) else {
+            throw NSError(domain: "AlumnoFeatureTest", code: 2)
         }
-        throw NSError(domain: "AlumnoFeatureTest", code: 2)
+        campo.tap()
+        if let valor = campo.value as? String, !valor.isEmpty {
+            campo.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: valor.count))
+        }
+        campo.typeText(codigo)
+        XCTAssertEqual(campo.value as? String, codigo)
     }
 
     private func esperarCola(codigo: String, timeout: TimeInterval) async throws {

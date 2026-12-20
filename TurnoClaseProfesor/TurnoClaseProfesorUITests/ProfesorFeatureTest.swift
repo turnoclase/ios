@@ -52,10 +52,11 @@ class ProfesorFeatureTest: XCTestCase {
     // MARK: - REST (Firestore emulator)
 
     private func sembrarContador() async throws {
-        // Sembrar/asegurar el contador global de aulas (la función
-        // `nuevoCodigo` lo lee y lo incrementa en una transacción).
-        // Es idempotente: el documento puede existir de una ejecución previa.
         let url = URL(string: "http://127.0.0.1:8080/v1/projects/turnoclase-eu/databases/(default)/documents/total/aulas")!
+        let (_, respuestaActual) = try await URLSession.shared.data(from: url)
+        if (respuestaActual as? HTTPURLResponse)?.statusCode == 200 {
+            return
+        }
         var request = URLRequest(url: url)
         request.httpMethod = "PATCH"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
