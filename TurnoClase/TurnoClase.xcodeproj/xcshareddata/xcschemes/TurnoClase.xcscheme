@@ -77,9 +77,9 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "410088F51FBED8F60058B3F5"
-               BuildableName = "TurnoClaseUITests.xctest"
-               BlueprintName = "TurnoClaseUITests"
+               BlueprintIdentifier = "A100A100A100A100A100A109"
+               BuildableName = "TurnoClaseTests.xctest"
+               BlueprintName = "TurnoClaseTests"
                ReferencedContainer = "container:TurnoClase.xcodeproj">
             </BuildableReference>
          </TestableReference>

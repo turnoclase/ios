@@ -165,7 +165,9 @@ public struct LayoutCirculo {
             CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: frame.minY - rect.minY),
             CGRect(x: rect.minX, y: frame.maxY, width: rect.width, height: rect.maxY - frame.maxY),
         ]
-        let validos = candidatos.filter { $0.width > 0 && $0.height > 0 }
+        // OJO: CGRect.width/height devuelven el valor absoluto; hay que
+        // comprobar size para descartar candidatos con tamaño negativo.
+        let validos = candidatos.filter { $0.size.width > 0 && $0.size.height > 0 }
         return validos.max(by: { ($0.width * $0.height) < ($1.width * $1.height) })
     }
 
@@ -186,7 +188,7 @@ public struct LayoutCirculo {
                 x: frame.maxX, y: rect.minY,
                 width: rect.maxX - frame.maxX, height: rect.height
             )
-            let validos = [izquierda, derecha].filter { $0.width > 0 && $0.height > 0 }
+            let validos = [izquierda, derecha].filter { $0.size.width > 0 && $0.size.height > 0 }
             return validos.max(by: { ($0.width * $0.height) < ($1.width * $1.height) })
         } else {
             let inferior = CGRect(
@@ -197,7 +199,7 @@ public struct LayoutCirculo {
                 x: rect.minX, y: rect.minY,
                 width: rect.width, height: frame.minY - rect.minY
             )
-            let validos = [inferior, superior].filter { $0.width > 0 && $0.height > 0 }
+            let validos = [inferior, superior].filter { $0.size.width > 0 && $0.size.height > 0 }
             return validos.max(by: { ($0.width * $0.height) < ($1.width * $1.height) })
         }
     }

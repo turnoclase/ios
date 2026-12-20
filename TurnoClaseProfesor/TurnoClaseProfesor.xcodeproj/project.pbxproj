@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+	A200A200A200A200A200A201 /* TurnoClaseProfesorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200A200A200A200A200A204 /* TurnoClaseProfesorTests.swift */; };
 		410D71001FA8D1B8009AC062 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 410D70FF1FA8D1B8009AC062 /* GoogleService-Info.plist */; };
 		411081552173FDF900ADD784 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 411081572173FDF900ADD784 /* Localizable.strings */; };
 		413C7A922F6EA846005B7D54 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413C7A912F6EA846005B7D54 /* ContentView.swift */; };
@@ -32,6 +33,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+	A200A200A200A200A200A202 /* PBXContainerItemProxy */ = {
+		isa = PBXContainerItemProxy;
+		containerPortal = 41F4C5C11B34BCD5004AA55E /* Project object */;
+		proxyType = 1;
+		remoteGlobalIDString = 41F4C5C81B34BCD5004AA55E /* TurnoClaseProfesor */;
+		remoteInfo = TurnoClaseProfesor;
+	};
 		41B669B41FC10B7300DEB965 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 41F4C5C11B34BCD5004AA55E /* Project object */;
@@ -91,6 +99,8 @@
 		41F4C5CE1B34BCD5004AA55E /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		41F4C5D51B34BCD5004AA55E /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
 		41F4C5D81B34BCD6004AA55E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/LaunchScreen.xib; sourceTree = "<group>"; };
+	A200A200A200A200A200A203 /* TurnoClaseProfesorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TurnoClaseProfesorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+	A200A200A200A200A200A204 /* TurnoClaseProfesorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnoClaseProfesorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -153,6 +163,7 @@
 			children = (
 				41F4C5CB1B34BCD5004AA55E /* TurnoClaseProfesor */,
 				41B669B01FC10B7300DEB965 /* TurnoClaseProfesorUITests */,
+				A200A200A200A200A200A20E /* TurnoClaseProfesorTests */,
 				41A59BE01B516444000E3C8E /* Resources */,
 				41F4C5CA1B34BCD5004AA55E /* Products */,
 				5031ED4ECEA45C73F5F6EF1B /* Frameworks */,
@@ -164,6 +175,7 @@
 			children = (
 				41F4C5C91B34BCD5004AA55E /* TurnoClase Teacher.app */,
 				41B669AF1FC10B7300DEB965 /* TurnoClaseProfesorUITests.xctest */,
+				A200A200A200A200A200A203 /* TurnoClaseProfesorTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -200,6 +212,14 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+	A200A200A200A200A200A20E /* TurnoClaseProfesorTests */ = {
+		isa = PBXGroup;
+		children = (
+			A200A200A200A200A200A204 /* TurnoClaseProfesorTests.swift */,
+		);
+		path = TurnoClaseProfesorTests;
+		sourceTree = "<group>";
+	};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -249,6 +269,31 @@
 			productReference = 41F4C5C91B34BCD5004AA55E /* TurnoClase Teacher.app */;
 			productType = "com.apple.product-type.application";
 		};
+	A200A200A200A200A200A209 /* TurnoClaseProfesorTests */ = {
+		isa = PBXNativeTarget;
+		buildConfigurationList = A200A200A200A200A200A20D /* Build configuration list for PBXNativeTarget "TurnoClaseProfesorTests" */;
+		buildPhases = (
+			A200A200A200A200A200A207 /* Sources */,
+		);
+		buildRules = (
+		);
+		dependencies = (
+			A200A200A200A200A200A20A /* PBXTargetDependency */,
+		);
+		name = TurnoClaseProfesorTests;
+		packageProductDependencies = (
+			4185BE7A26396E35002706CF /* FirebaseAuth */,
+			4185BE7C26396E35002706CF /* FirebaseFirestore */,
+			4185BE7E26396E35002706CF /* FirebaseFunctions */,
+			4185BE89263975A8002706CF /* XCGLogger */,
+			4148914D26FF11E0008D9B9C /* Reachability */,
+			41983C7627EA0E96001B524A /* FirebaseAppCheck */,
+			4188EE8D29CB9ED6009EEC94 /* Localize_Swift */,
+		);
+		productName = TurnoClaseProfesorTests;
+		productReference = A200A200A200A200A200A203 /* TurnoClaseProfesorTests.xctest */;
+		productType = "com.apple.product-type.bundle.unit-test";
+	};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -264,6 +309,10 @@
 					41B669AE1FC10B7300DEB965 = {
 						CreatedOnToolsVersion = 9.1;
 						LastSwiftMigration = 1020;
+						TestTargetID = 41F4C5C81B34BCD5004AA55E;
+					};
+					A200A200A200A200A200A209 = {
+						CreatedOnToolsVersion = 9.1;
 						TestTargetID = 41F4C5C81B34BCD5004AA55E;
 					};
 					41F4C5C81B34BCD5004AA55E = {
@@ -303,6 +352,7 @@
 			targets = (
 				41F4C5C81B34BCD5004AA55E /* TurnoClaseProfesor */,
 				41B669AE1FC10B7300DEB965 /* TurnoClaseProfesorUITests */,
+				A200A200A200A200A200A209 /* TurnoClaseProfesorTests */,
 			);
 		};
 /* End PBXProject section */
@@ -352,6 +402,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+	A200A200A200A200A200A207 /* Sources */ = {
+		isa = PBXSourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+			A200A200A200A200A200A201 /* TurnoClaseProfesorTests.swift in Sources */,
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -360,6 +418,11 @@
 			target = 41F4C5C81B34BCD5004AA55E /* TurnoClaseProfesor */;
 			targetProxy = 41B669B41FC10B7300DEB965 /* PBXContainerItemProxy */;
 		};
+	A200A200A200A200A200A20A /* PBXTargetDependency */ = {
+		isa = PBXTargetDependency;
+		target = 41F4C5C81B34BCD5004AA55E /* TurnoClaseProfesor */;
+		targetProxy = A200A200A200A200A200A202 /* PBXContainerItemProxy */;
+	};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -652,6 +715,47 @@
 			};
 			name = Release;
 		};
+	A200A200A200A200A200A20B /* Debug */ = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			LD_RUNPATH_SEARCH_PATHS = (
+				"$(inherited)",
+				"@executable_path/Frameworks",
+				"@loader_path/Frameworks",
+			);
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			PRODUCT_BUNDLE_IDENTIFIER = con.jaureguialzo.TurnoClaseProfesorTests;
+			SDKROOT = iphoneos;
+			INFOPLIST_FILE = TurnoClaseProfesorTests/Info.plist;
+			IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TurnoClase Teacher.app/TurnoClase Teacher";
+		};
+		name = Debug;
+	};
+	A200A200A200A200A200A20C /* Release */ = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			LD_RUNPATH_SEARCH_PATHS = (
+				"$(inherited)",
+				"@executable_path/Frameworks",
+				"@loader_path/Frameworks",
+			);
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			PRODUCT_BUNDLE_IDENTIFIER = con.jaureguialzo.TurnoClaseProfesorTests;
+			SDKROOT = iphoneos;
+			INFOPLIST_FILE = TurnoClaseProfesorTests/Info.plist;
+			IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TurnoClase Teacher.app/TurnoClase Teacher";
+		};
+		name = Release;
+	};
+
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -682,6 +786,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+	A200A200A200A200A200A20D /* Build configuration list for PBXNativeTarget "TurnoClaseProfesorTests" */ = {
+		isa = XCConfigurationList;
+		buildConfigurations = (
+			A200A200A200A200A200A20B /* Debug */,
+			A200A200A200A200A200A20C /* Release */,
+		);
+		defaultConfigurationIsVisible = 0;
+		defaultConfigurationName = Release;
+	};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
