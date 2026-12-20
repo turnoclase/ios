@@ -29,6 +29,13 @@ import FirebaseAuth
 import FirebaseAppCheck
 import FirebaseFirestore
 
+/// Los tests auténticos lanzan la app con el argumento `-useEmulators`
+/// para apuntar a la suite local (Auth 9099, Firestore 8080, Functions
+/// 5001). Sin el argumento se usa producción.
+func usarEmuladores(argumentos: [String], enTests: Bool) -> Bool {
+    argumentos.contains("-useEmulators") || enTests
+}
+
 // Servicio de logs XCGLogger
 let log = XCGLogger.default
 
@@ -55,6 +62,14 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
         // Use memory-only cache
         settings.cacheSettings = MemoryCacheSettings(garbageCollectorSettings: MemoryLRUGCSettings())
+
+        #if DEBUG
+        if usarEmuladores(argumentos: ProcessInfo.processInfo.arguments, enTests: NSClassFromString("XCTestCase") != nil) {
+            Auth.auth().useEmulator(withHost: "127.0.0.1", port: 9099)
+            settings.host = "127.0.0.1:8080"
+            settings.isSSLEnabled = false
+        }
+        #endif
 
         db.settings = settings
 

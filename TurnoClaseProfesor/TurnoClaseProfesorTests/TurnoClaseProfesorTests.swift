@@ -6,6 +6,7 @@
 //
 
 import XCTest
+import FirebaseFirestore
 @testable import TurnoClase_Teacher
 
 final class TurnoClaseProfesorTests: XCTestCase {
@@ -33,5 +34,26 @@ final class TurnoClaseProfesorTests: XCTestCase {
         XCTAssertEqual(copia.alumnoId, original.alumnoId)
         XCTAssertEqual(copia.nombre, original.nombre)
         XCTAssertEqual(copia.timestamp, original.timestamp)
+    }
+
+    // MARK: - Emuladores (3.2)
+
+    func testUsarEmuladoresConArgumento() {
+        XCTAssertTrue(usarEmuladores(argumentos: ["TurnoClase", "-useEmulators"], enTests: false))
+    }
+
+    func testUsarEmuladoresSinArgumento() {
+        XCTAssertFalse(usarEmuladores(argumentos: ["TurnoClase"], enTests: false))
+        XCTAssertFalse(usarEmuladores(argumentos: [], enTests: false))
+    }
+
+    func testFirestoreApuntaAlEmuladorAlLanzarConUseEmulators() {
+        // El scheme pasa -useEmulators: el AppDelegate debe haber
+        // reconfigurado Firestore al emulador local (127.0.0.1:8080).
+        XCTAssertEqual(db.settings.host, "127.0.0.1:8080")
+    }
+
+    func testUsarEmuladoresEnTests() {
+        XCTAssertTrue(usarEmuladores(argumentos: [], enTests: true))
     }
 }
