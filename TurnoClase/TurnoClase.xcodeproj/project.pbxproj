@@ -10,6 +10,7 @@
 	A100A100A100A100A100A101 /* TurnoClaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100A100A100A100A100A104 /* TurnoClaseTests.swift */; };
 		21F321278112493C82374791 /* ConexionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34F08B9027F54E748509DFD9 /* ConexionViewModel.swift */; };
 		410088F91FBED8F70058B3F5 /* TurnoClaseUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410088F81FBED8F70058B3F5 /* TurnoClaseUITests.swift */; };
+		C200C200C200C200C200C201 /* AlumnoFeatureTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C200C200C200C200C200C204 /* AlumnoFeatureTest.swift */; };
 		410089011FBEEAB90058B3F5 /* SnapshotHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410089001FBEEAB90058B3F5 /* SnapshotHelper.swift */; };
 		410D71021FA8D634009AC062 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 410D71011FA8D633009AC062 /* GoogleService-Info.plist */; };
 		4116087A1B517B88008C9A1E /* Licenses in Resources */ = {isa = PBXBuildFile; fileRef = 411608781B517B88008C9A1E /* Licenses */; };
@@ -25,6 +26,7 @@
 		415BC6521B2F5305004FADE0 /* LaunchScreen.xib in Resources */ = {isa = PBXBuildFile; fileRef = 415BC6501B2F5305004FADE0 /* LaunchScreen.xib */; };
 		4185BE8226396E82002706CF /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 4185BE8126396E82002706CF /* FirebaseAuth */; };
 		4185BE8426396E82002706CF /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 4185BE8326396E82002706CF /* FirebaseFirestore */; };
+		C400C400C400C400C400C401 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = C400C400C400C400C400C402 /* FirebaseFunctions */; };
 		4185BE872639751E002706CF /* XCGLogger in Frameworks */ = {isa = PBXBuildFile; productRef = 4185BE862639751E002706CF /* XCGLogger */; };
 		4188EE9129CB9F13009EEC94 /* Localize_Swift in Frameworks */ = {isa = PBXBuildFile; productRef = 4188EE9029CB9F13009EEC94 /* Localize_Swift */; };
 		41983C7427EA0E7C001B524A /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 41983C7327EA0E7C001B524A /* FirebaseAppCheck */; };
@@ -70,6 +72,7 @@
 		34F08B9027F54E748509DFD9 /* ConexionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConexionViewModel.swift; sourceTree = "<group>"; };
 		410088F61FBED8F60058B3F5 /* TurnoClaseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TurnoClaseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		410088F81FBED8F70058B3F5 /* TurnoClaseUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnoClaseUITests.swift; sourceTree = "<group>"; };
+		C200C200C200C200C200C204 /* AlumnoFeatureTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlumnoFeatureTest.swift; sourceTree = "<group>"; };
 		410088FA1FBED8F70058B3F5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		410089001FBEEAB90058B3F5 /* SnapshotHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SnapshotHelper.swift; path = fastlane/SnapshotHelper.swift; sourceTree = SOURCE_ROOT; };
 		410D71011FA8D633009AC062 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
@@ -112,6 +115,7 @@
 			files = (
 				4188EE9129CB9F13009EEC94 /* Localize_Swift in Frameworks */,
 				4185BE8426396E82002706CF /* FirebaseFirestore in Frameworks */,
+				C400C400C400C400C400C401 /* FirebaseFunctions in Frameworks */,
 				4185BE8226396E82002706CF /* FirebaseAuth in Frameworks */,
 				414C797F221F991E003E97E4 /* TurnoClaseShared.framework in Frameworks */,
 				41983C7427EA0E7C001B524A /* FirebaseAppCheck in Frameworks */,
@@ -126,6 +130,7 @@
 			isa = PBXGroup;
 			children = (
 				410089001FBEEAB90058B3F5 /* SnapshotHelper.swift */,
+				C200C200C200C200C200C204 /* AlumnoFeatureTest.swift */,
 				410088F81FBED8F70058B3F5 /* TurnoClaseUITests.swift */,
 				410088FA1FBED8F70058B3F5 /* Info.plist */,
 			);
@@ -255,6 +260,7 @@
 			packageProductDependencies = (
 				4185BE8126396E82002706CF /* FirebaseAuth */,
 				4185BE8326396E82002706CF /* FirebaseFirestore */,
+				C400C400C400C400C400C402 /* FirebaseFunctions */,
 				4185BE862639751E002706CF /* XCGLogger */,
 				41983C7327EA0E7C001B524A /* FirebaseAppCheck */,
 				4188EE9029CB9F13009EEC94 /* Localize_Swift */,
@@ -278,6 +284,7 @@
 		packageProductDependencies = (
 			4185BE8126396E82002706CF /* FirebaseAuth */,
 			4185BE8326396E82002706CF /* FirebaseFirestore */,
+			C400C400C400C400C400C402 /* FirebaseFunctions */,
 			4185BE862639751E002706CF /* XCGLogger */,
 			41983C7327EA0E7C001B524A /* FirebaseAppCheck */,
 			4188EE9029CB9F13009EEC94 /* Localize_Swift */,
@@ -377,6 +384,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C200C200C200C200C200C201 /* AlumnoFeatureTest.swift in Sources */,
 				410088F91FBED8F70058B3F5 /* TurnoClaseUITests.swift in Sources */,
 				410089011FBEEAB90058B3F5 /* SnapshotHelper.swift in Sources */,
 			);
@@ -815,6 +823,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4185BE8026396E82002706CF /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		C400C400C400C400C400C402 /* FirebaseFunctions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4185BE8026396E82002706CF /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFunctions;
 		};
 		4185BE862639751E002706CF /* XCGLogger */ = {
 			isa = XCSwiftPackageProductDependency;

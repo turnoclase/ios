@@ -57,3 +57,47 @@ final class TurnoClaseProfesorTests: XCTestCase {
         XCTAssertTrue(usarEmuladores(argumentos: [], enTests: true))
     }
 }
+
+// MARK: - TEMP DEBUG PROBE (remove before commit)
+
+final class TempProbeTests: XCTestCase {
+    func testProbeOrderByQuery() async throws {
+        print("PROBE-SETTINGS host=\(db.settings.host) ssl=\(db.settings.isSSLEnabled) persistence=\(db.settings.isPersistenceEnabled) cacheSettings=\(String(describing: db.settings.cacheSettings))")
+        let uid = "tmp-probe-\(UUID().uuidString)"
+        let ref = db.collection("profesores").document(uid).collection("aulas")
+        for srcName in ["server", "default"] {
+            do {
+                let snap = try await ref.order(by: "timestamp").getDocuments(source: srcName == "server" ? .server : .default)
+                print("PROBE-SORT[\(srcName)] docs: \(snap.documents.count)")
+            } catch {
+                let ns = error as NSError
+                print("PROBE-SORT[\(srcName)] error: domain=\(ns.domain) code=\(ns.code) desc=\(ns.localizedDescription)")
+                print("PROBE-SORT[\(srcName)] userInfo: \(ns.userInfo)")
+                for (k, v) in ns.userInfo {
+                    print("PROBE-SORT[\(srcName)] KEY \(String(describing: k)): \(String(describing: v))")
+                }
+                if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError {
+                    print("PROBE-SORT[\(srcName)] underlying: domain=\(underlying.domain) code=\(underlying.code) desc=\(underlying.localizedDescription)")
+                    print("PROBE-SORT[\(srcName)] underlying userInfo: \(underlying.userInfo)")
+                }
+                if let keys = ns.userInfo["FIRDebugInfo"] as? String {
+                    print("PROBE-SORT[\(srcName)] debuginfo: \(keys)")
+                }
+            }
+        }
+        do {
+            let snap = try await db.collectionGroup("aulas").whereField("codigo", isEqualTo: "BE131").limit(to: 1).getDocuments(source: .server)
+            print("PROBE-CGP docs: \(snap.documents.count)")
+        } catch {
+            let ns = error as NSError
+            print("PROBE-CGP error: domain=\(ns.domain) code=\(ns.code) desc=\(ns.localizedDescription)")
+        }
+        do {
+            let snap = try await db.collection("aulas").whereField("codigo", isEqualTo: "BE131").limit(to: 1).getDocuments(source: .server)
+            print("PROBE-PLAIN docs: \(snap.documents.count)")
+        } catch {
+            let ns = error as NSError
+            print("PROBE-PLAIN error: domain=\(ns.domain) code=\(ns.code) desc=\(ns.localizedDescription)")
+        }
+    }
+}

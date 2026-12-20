@@ -867,6 +867,7 @@ private struct PantallaCirculo: View {
                                 .padding(.horizontal, 20)
                         } else {
                             Text(vm.nombreAlumno)
+                                .accessibilityIdentifier("etiquetaNombre")
                                 .font(.system(size: 51))
                                 .minimumScaleFactor(0.2)
                                 .lineLimit(1)
@@ -899,6 +900,7 @@ private struct PantallaCirculo: View {
                 }
                 .position(posicionEnBorde(angulo: -60, centroX: centroX, centroY: centroY, radio: radio))
                 .accessibilityIdentifier("botonCodigoAula")
+                .accessibilityLabel(vm.codigoAula)
 
                 // Botón número en cola (rojo, 30°)
                 BotónCircular(
@@ -912,6 +914,7 @@ private struct PantallaCirculo: View {
                 }
                 .position(posicionEnBorde(angulo: 30, centroX: centroX, centroY: centroY, radio: radio))
                 .accessibilityIdentifier("botonEnCola")
+                .accessibilityLabel("\(vm.enCola)")
 
                 // Botón siguiente (azul, 150°)
                 // Cuando hay error de red: muestra icono de recargar y permite reintentar

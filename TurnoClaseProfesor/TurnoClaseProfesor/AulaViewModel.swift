@@ -234,7 +234,7 @@ class AulaViewModel: ObservableObject {
         Task {
             do {
                 let querySnapshot = try await withTimeout(segundos: 10) {
-                    try await self.refMisAulas?.order(by: "timestamp").getDocuments(source: .server)
+                    try await self.refMisAulas?.order(by: "timestamp").getDocuments(source: .default)
                 }
                 let total = querySnapshot?.documents.count ?? 0
                 numAulas = total
@@ -253,7 +253,7 @@ class AulaViewModel: ObservableObject {
                 do {
                     try await Task.sleep(nanoseconds: 2_500_000_000)
                     let querySnapshot = try await withTimeout(segundos: 10) {
-                        try await self.refMisAulas?.order(by: "timestamp").getDocuments(source: .server)
+                        try await self.refMisAulas?.order(by: "timestamp").getDocuments(source: .default)
                     }
                     let total = querySnapshot?.documents.count ?? 0
                     numAulas = total
@@ -287,7 +287,8 @@ class AulaViewModel: ObservableObject {
                 refAula = ref
                 conectarListener()
             } catch {
-                log.error("Error al crear el aula: \(error.localizedDescription)")
+                let nsError = error as NSError
+                log.error("Error al crear el aula: \(nsError.domain) \(nsError.code) \(nsError.userInfo)")
                 terminarCarga()
                 errorRed = true
                 actualizarAulaUI(codigo: "?", enCola: 0)
@@ -884,6 +885,9 @@ class AulaViewModel: ObservableObject {
     /// Si existe el valor en UserDefaults, lo migra al Keychain, lo borra de UserDefaults
     /// y lo devuelve. Si no existe en UserDefaults, lo lee directamente del Keychain.
     private func leerUidAnterior() -> String {
+        if ProcessInfo.processInfo.arguments.contains("-resetTestState") {
+            return ""
+        }
         if let uidLocal = UserDefaults.standard.string(forKey: "uidAnterior"), !uidLocal.isEmpty {
             KeychainHelper.guardar(uidLocal, clave: "uidAnterior")
             UserDefaults.standard.removeObject(forKey: "uidAnterior")
@@ -919,7 +923,10 @@ class AulaViewModel: ObservableObject {
     // las siguientes peticiones no fallen con un token expirado y no sea necesario
     // cerrar y reabrir la app.
    private func refrescarTokens() async {
-         _ = try? await AppCheck.appCheck().token(forcingRefresh: true)
+        let args = ProcessInfo.processInfo.arguments
+        if !usarEmuladores(argumentos: args, enTests: NSClassFromString("XCTestCase") != nil), !args.contains("-demoMode") {
+            _ = try? await AppCheck.appCheck().token(forcingRefresh: true)
+        }
          if let user = Auth.auth().currentUser {
             _ = try? await user.getIDTokenResult(forcingRefresh: true)
           }

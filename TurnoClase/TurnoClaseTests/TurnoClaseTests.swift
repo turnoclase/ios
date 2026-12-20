@@ -108,3 +108,28 @@ final class TurnoClaseTests: XCTestCase {
         XCTAssertTrue(usarEmuladores(argumentos: [], enTests: true))
     }
 }
+
+// MARK: - TEMP DEBUG PROBE (remove before commit)
+
+final class TempProbeTests: XCTestCase {
+    func testProbe() async throws {
+        print("PROBE-SETTINGS host=\(db.settings.host) ssl=\(db.settings.isSSLEnabled) persist=\(db.settings.isPersistenceEnabled) cache=\(String(describing: db.settings.cacheSettings))")
+        do {
+            let snap = try await db.collectionGroup("aulas").whereField("codigo", isEqualTo: "BE131").limit(to: 1).getDocuments(source: .server)
+            print("PROBE-CGP[server] docs: \(snap.documents.count)")
+        } catch {
+            let ns = error as NSError
+            print("PROBE-CGP[server] error: domain=\(ns.domain) code=\(ns.code) desc=\(ns.localizedDescription)")
+        }
+        do {
+            let snap = try await refSORT()
+            print("PROBE-SORT[server] docs: \(snap.documents.count)")
+        } catch {
+            let ns = error as NSError
+            print("PROBE-SORT[server] error: domain=\(ns.domain) code=\(ns.code) desc=\(ns.localizedDescription)")
+        }
+        func refSORT() async throws -> QuerySnapshot {
+            return try await db.collectionGroup("aulas").order(by: "timestamp").limit(to: 1).getDocuments(source: .server)
+        }
+    }
+}

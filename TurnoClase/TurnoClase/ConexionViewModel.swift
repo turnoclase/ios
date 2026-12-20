@@ -186,11 +186,13 @@ class ConexionViewModel: ObservableObject {
 
         Task {
             do {
+                log.info("conectar() > signInAnonymously...")
                 // Timeout más holgado en arranque en frío: App Check + Auth pueden necesitar
                 // renovar tokens de red simultáneamente tras días de inactividad.
                 let resultado = try await withTimeout(segundos: 20) {
                    try await Auth.auth().signInAnonymously()
                  }
+                log.info("conectar() > signInAnonymously ok: uid=\(resultado.user.uid)")
                  // Tras días de inactividad el token de App Check puede seguir
                  // caducado; forzamos su renovación antes de reconectar.
                 await refrescarTokens()
@@ -199,7 +201,7 @@ class ConexionViewModel: ObservableObject {
                 Task { await actualizarAlumno(nombre: nombre) }
                 encolarAlumno(codigo: codigo)
             } catch {
-                log.error("Error de inicio de sesión: \(error.localizedDescription)")
+                log.error("Error de inicio de sesión: \(error.localizedDescription) (\(type(of: error)))")
                 errorRed = true
                 estadoTurno = .error(mensaje: NSLocalizedString("MENSAJE_ERROR_RED", comment: ""))
                 actualizarUI()
@@ -264,6 +266,13 @@ class ConexionViewModel: ObservableObject {
                     }
                 } catch {
                     log.error("Error al recuperar datos: \(error.localizedDescription)")
+                    log.error("Error detail: \(error)")
+                    if let nsError = error as NSError? {
+                        log.error("NSError domain=\(nsError.domain) code=\(nsError.code) userInfo=\(nsError.userInfo)")
+                        if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? NSError {
+                            log.error("Underlying: \(underlying.localizedDescription) domain=\(underlying.domain)")
+                        }
+                    }
                     errorRed = true
                     estadoTurno = .error(mensaje: NSLocalizedString("MENSAJE_ERROR_RED", comment: ""))
                     actualizarUI()
@@ -352,7 +361,10 @@ class ConexionViewModel: ObservableObject {
      /// una renovación forzada; de lo contrario las peticiones siguen con un token
      /// expirado y fallan hasta que se cierra la app y se arranca de nuevo.
     private func refrescarTokens() async {
-         _ = try? await AppCheck.appCheck().token(forcingRefresh: true)
+        let args = ProcessInfo.processInfo.arguments
+        if !usarEmuladores(argumentos: args, enTests: NSClassFromString("XCTestCase") != nil), !args.contains("-demoMode") {
+            _ = try? await AppCheck.appCheck().token(forcingRefresh: true)
+        }
         if let user = Auth.auth().currentUser {
              _ = try? await user.getIDTokenResult(forcingRefresh: true)
           }

@@ -38,6 +38,18 @@ func usarEmuladores(argumentos: [String], enTests: Bool) -> Bool {
     argumentos.contains("-useEmulators") || enTests
 }
 
+private final class EmuladorAppCheckProviderFactory: NSObject, AppCheckProviderFactory {
+    func createProvider(with app: FirebaseApp) -> AppCheckProvider? {
+        EmuladorAppCheckProvider()
+    }
+}
+
+private final class EmuladorAppCheckProvider: NSObject, AppCheckProvider {
+    func getToken(completion handler: @escaping (AppCheckToken?, Error?) -> Void) {
+        handler(AppCheckToken(token: "emulator", expirationDate: Date().addingTimeInterval(3600)), nil)
+    }
+}
+
 // Servicio de logs XCGLogger
 let log = XCGLogger.default
 
@@ -52,11 +64,14 @@ let reachability = try! Reachability()
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Configurar XCGLogger
-        log.setup(level: .debug, showThreadName: true, showLevel: true, showFileNames: true, showLineNumbers: true, writeToFile: nil, fileLevel: .debug)
+        log.setup(level: .debug, showThreadName: true, showLevel: true, showFileNames: true, showLineNumbers: true, writeToFile: "/tmp/app-log.txt", fileLevel: .debug)
 
-        // Configurar Firebase App Check según el entorno
         #if DEBUG
+        if usarEmuladores(argumentos: ProcessInfo.processInfo.arguments, enTests: NSClassFromString("XCTestCase") != nil) {
+            AppCheck.setAppCheckProviderFactory(EmuladorAppCheckProviderFactory())
+        } else {
             AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
+        }
         #endif
 
         // Habilitar Firebase
@@ -74,12 +89,19 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         if usarEmuladores(argumentos: ProcessInfo.processInfo.arguments, enTests: NSClassFromString("XCTestCase") != nil) {
             Auth.auth().useEmulator(withHost: "127.0.0.1", port: 9099)
             Functions.functions(region: "europe-west1").useEmulator(withHost: "127.0.0.1", port: 5001)
+            if ProcessInfo.processInfo.arguments.contains("-resetTestState") {
+                try? Auth.auth().signOut()
+                if let bundleId = Bundle.main.bundleIdentifier {
+                    UserDefaults.standard.removePersistentDomain(forName: bundleId)
+                }
+            }
             settings.host = "127.0.0.1:8080"
             settings.isSSLEnabled = false
         }
         #endif
 
         db.settings = settings
+        log.info("host=\(db.settings.host) ssl=\(db.settings.isSSLEnabled) args=\(ProcessInfo.processInfo.arguments.joined(separator: " "))")
 
         // Valor por defecto para el sonido
         UserDefaults.standard.register(defaults: [
@@ -91,7 +113,12 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     // Pre-calentar tokens de Auth y App Check cada vez que la app pasa a primer plano,
     // antes de que el usuario interactúe. Así el refresco está listo cuando se conecte.
+    // En modo emuladores o demo no se toca App Check (la app nunca sale a la red real).
     func applicationDidBecomeActive(_ application: UIApplication) {
+        let args = ProcessInfo.processInfo.arguments
+        if usarEmuladores(argumentos: args, enTests: NSClassFromString("XCTestCase") != nil) || args.contains("-demoMode") {
+            return
+        }
         Task.detached(priority: .background) {
               // Tras días de inactividad el ID token de Auth y el token de App
               // Check suelen estar caducados. Usamos forcingRefresh para que el

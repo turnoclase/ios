@@ -81,6 +81,7 @@ struct TurnoView: View {
                         } else {
                             // Mensaje de estado
                             Text(mensajeEstado)
+                                .accessibilityIdentifier("mensajeEstado")
                                 .font(.system(size: mensajeFontSize))
                                 .minimumScaleFactor(0.3)
                                 .lineLimit(2)
@@ -104,6 +105,7 @@ struct TurnoView: View {
                 ) {}
                     .position(posicionEnBorde(angulo: 30, centroX: centroX, centroY: centroY, radio: radio))
                     .accessibilityIdentifier("botonCodigoAula")
+                    .accessibilityLabel(vm.codigoAulaActual)
 
                 // Botón cancelar (rojo, -60°)
                 BotónCircularIcono(

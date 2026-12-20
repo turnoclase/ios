@@ -113,6 +113,7 @@ struct ContentView: View {
                             .focused($campoActivo, equals: .aula)
                             .onSubmit { campoActivo = .nombre }
                             .frame(height: 36)
+                            .accessibilityIdentifier("campoAula")
 
                             // Icono de histórico (solo si hay aulas guardadas;
                             // en modo dividido no hace falta: el panel izquierdo
@@ -155,6 +156,7 @@ struct ContentView: View {
                             if vm.puedeConectar { vm.conectar() }
                         }
                         .frame(height: 36)
+                        .accessibilityIdentifier("campoNombre")
                         .padding(.vertical, 3)
                         .padding(.horizontal, 12)
                         .background(
