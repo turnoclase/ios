@@ -40,27 +40,80 @@ ios/
 
 ## Comandos habituales
 
+Todos los comandos siguientes se ejecutan desde `ios/` y usan los simuladores `iPhone 17 Pro Alumno` e
+`iPhone 17 Pro Profesor`. Sustituir sus nombres si no existen localmente (`xcrun simctl list devices available`).
+
 ```bash
-# Compilar la app del alumno (simulador)
+# Compilar las apps (simulador)
 xcodebuild -workspace TurnoClase.xcworkspace \
            -scheme TurnoClase \
-           -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro Alumno' \
            build
-
-# Compilar la app del profesor (simulador)
 xcodebuild -workspace TurnoClase.xcworkspace \
            -scheme TurnoClaseProfesor \
-           -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro Profesor' \
            build
-
-# Ejecutar tests UI
-xcodebuild -workspace TurnoClase.xcworkspace \
-           -scheme TurnoClase \
-           -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
-           test
 
 # Generar strings de localización (desde TurnoClaseProfesor/)
 swift genstrings.swift
+```
+
+### Tests unitarios offline
+
+No necesitan red, Firebase ni emuladores:
+
+```bash
+xcodebuild -workspace TurnoClase.xcworkspace \
+           -scheme TurnoClase \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro Alumno' \
+           -only-testing:TurnoClaseTests test
+xcodebuild -workspace TurnoClase.xcworkspace \
+           -scheme TurnoClaseProfesor \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro Profesor' \
+           -only-testing:TurnoClaseProfesorTests test
+xcodebuild -workspace TurnoClase.xcworkspace \
+           -scheme TurnoClaseShared \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro Alumno' \
+           -only-testing:TurnoClaseSharedTests test
+```
+
+### Feature tests de UI contra Firebase Emulator Suite
+
+**Precondiciones**: dependencias de `backend/functions/` instaladas y emuladores arrancados desde `backend/`:
+
+```bash
+firebase emulators:start --only auth,firestore,functions
+```
+
+Los tests lanzan las apps con `-useEmulators` (Auth `9099`, Firestore `8080`, Functions `5001`) y
+`-resetTestState`, sin activar el modo demo. App Check usa un proveedor local exclusivo de este flujo; nunca se
+contacta con producción. Ejecutar desde `ios/`:
+
+```bash
+xcodebuild -workspace TurnoClase.xcworkspace \
+           -scheme TurnoClase \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro Alumno' \
+           -only-testing:TurnoClaseUITests/AlumnoFeatureTest test
+xcodebuild -workspace TurnoClase.xcworkspace \
+           -scheme TurnoClaseProfesor \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro Profesor' \
+           -only-testing:TurnoClaseProfesorUITests/ProfesorFeatureTest test
+```
+
+### Capturas en modo demo
+
+`setupSnapshot(app)` activa `-demoMode`: datos de muestra, sin red ni emuladores y sin mezclarse con los tests
+auténticos. Las imágenes se guardan como adjuntos del `.xcresult` que indica `xcodebuild`.
+
+```bash
+xcodebuild -workspace TurnoClase.xcworkspace \
+           -scheme TurnoClase \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro Alumno' \
+           -only-testing:TurnoClaseUITests/TurnoClaseUITests/testFastlaneSnapshots test
+xcodebuild -workspace TurnoClase.xcworkspace \
+           -scheme TurnoClaseProfesor \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro Profesor' \
+           -only-testing:TurnoClaseProfesorUITests/TurnoClaseProfesorUITests/testFastlaneSnapshots test
 ```
 
 ## Convenciones
