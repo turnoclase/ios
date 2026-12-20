@@ -184,6 +184,7 @@ struct ContentView: View {
                 }
                 .disabled(!vm.puedeConectar)
                 .opacity(vm.puedeConectar ? 1.0 : 0.4)
+                .accessibilityIdentifier("botonConectar")
                 .position(posicionEnBorde(angulo: 150, centroX: centroX, centroY: centroY, radio: layout.radio))
             }
         }

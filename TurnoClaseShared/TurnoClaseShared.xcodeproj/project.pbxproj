@@ -11,6 +11,7 @@
 		413592AE221F7FC30089E71C /* TurnoClaseSharedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413592AD221F7FC30089E71C /* TurnoClaseSharedTests.swift */; };
 		413592B0221F7FC30089E71C /* TurnoClaseShared.h in Headers */ = {isa = PBXBuildFile; fileRef = 413592A2221F7FC30089E71C /* TurnoClaseShared.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		413592BA221F80080089E71C /* Nombres.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413592B9221F80080089E71C /* Nombres.swift */; };
+		C100C100C100C100C100C101 /* ModoDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = C100C100C100C100C100C104 /* ModoDemo.swift */; };
 		4182E8582F7C5830009A035D /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4182E8572F7C5830009A035D /* KeychainHelper.swift */; };
 		41B50728221F883C00D12D33 /* OperadorOpcional.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41B50727221F883C00D12D33 /* OperadorOpcional.swift */; };
 		41DF9F5A2F71FD34005FED7C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 41DF9F592F71FD34005FED7C /* Assets.xcassets */; };
@@ -38,6 +39,7 @@
 		413592AD221F7FC30089E71C /* TurnoClaseSharedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnoClaseSharedTests.swift; sourceTree = "<group>"; };
 		413592AF221F7FC30089E71C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		413592B9221F80080089E71C /* Nombres.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nombres.swift; sourceTree = "<group>"; };
+		C100C100C100C100C100C104 /* ModoDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModoDemo.swift; sourceTree = "<group>"; };
 		4182E8572F7C5830009A035D /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
 		41B50727221F883C00D12D33 /* OperadorOpcional.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperadorOpcional.swift; sourceTree = "<group>"; };
 		41DF9F592F71FD34005FED7C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -90,6 +92,7 @@
 				4182E8572F7C5830009A035D /* KeychainHelper.swift */,
 				41DF9F5B2F71FF03005FED7C /* Colores.swift */,
 				413592B9221F80080089E71C /* Nombres.swift */,
+				C100C100C100C100C100C104 /* ModoDemo.swift */,
 				41B50727221F883C00D12D33 /* OperadorOpcional.swift */,
 				69E0E42F9CBF4A7A9D0B222B /* CirculoUI.swift */,
 				318C090739544CF881B6295E /* LayoutCirculo.swift */,
@@ -228,6 +231,7 @@
 				318C090739544CF881B6295F /* LayoutCirculo.swift in Sources */,
 				2A1B3C4D5E6F708192A3B4C5 /* ModoDividido.swift in Sources */,
 				413592BA221F80080089E71C /* Nombres.swift in Sources */,
+				C100C100C100C100C100C101 /* ModoDemo.swift in Sources */,
 				4182E8582F7C5830009A035D /* KeychainHelper.swift in Sources */,
 				41DF9F5C2F71FF06005FED7C /* Colores.swift in Sources */,
 			);

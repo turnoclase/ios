@@ -175,7 +175,7 @@ class AulaViewModel: ObservableObject {
             return
         }
 
-        if UserDefaults.standard.bool(forKey: "FASTLANE_SNAPSHOT") {
+        if ModoDemo.activo {
             actualizarAulaUI(codigo: "BE131", enCola: 0)
             nombreAlumno = ""
             PIN = "1234"
@@ -900,7 +900,7 @@ class AulaViewModel: ObservableObject {
     // MARK: - Capturas de pantalla (Fastlane)
 
     func simularBotonEnCola() {
-        if UserDefaults.standard.bool(forKey: "FASTLANE_SNAPSHOT") {
+        if ModoDemo.activo {
             if n >= 0 {
                 enCola = n
                 nombreAlumno = Nombres.aleatorio()

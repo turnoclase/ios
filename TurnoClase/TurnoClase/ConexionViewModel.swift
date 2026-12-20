@@ -165,7 +165,7 @@ class ConexionViewModel: ObservableObject {
 
         codigoAulaActual = codigo
 
-        if UserDefaults.standard.bool(forKey: "FASTLANE_SNAPSHOT") {
+        if ModoDemo.activo {
             codigoAulaActual = "BE131"
             estadoTurno = .enCola(posicion: 2)
             mostrandoTurno = true
@@ -541,7 +541,7 @@ class ConexionViewModel: ObservableObject {
     }
 
     func actualizar() {
-        if UserDefaults.standard.bool(forKey: "FASTLANE_SNAPSHOT") {
+        if ModoDemo.activo {
             if n > 0 { estadoTurno = .enCola(posicion: n) }
             else if n == 0 { estadoTurno = .esTuTurno }
             else { estadoTurno = .volverAEmpezar }

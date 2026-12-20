@@ -41,18 +41,18 @@ class TurnoClaseUITests: XCTestCase {
 
         snapshot("01-PantallaLogin")
 
-        app.buttons["botonConectar"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonConectar").firstMatch.tap()
 
-        app.buttons["botonActualizar"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonActualizar").firstMatch.tap()
         snapshot("02-Faltan2")
 
-        app.buttons["botonActualizar"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonActualizar").firstMatch.tap()
         snapshot("03-Faltan1")
 
-        app.buttons["botonActualizar"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonActualizar").firstMatch.tap()
         snapshot("04-EsTuTurno")
 
-        app.buttons["botonActualizar"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonActualizar").firstMatch.tap()
         snapshot("05-Terminado")
     }
 }

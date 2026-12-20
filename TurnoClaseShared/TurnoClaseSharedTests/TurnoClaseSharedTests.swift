@@ -124,4 +124,12 @@ class TurnoClaseSharedTests: XCTestCase {
         let texto: String? = "Hola"
         XCTAssertEqual(texto ??? "otro", "Hola")
     }
+
+    // MARK: - ModoDemo
+
+    func testModoDemoSoloConArgumentoDemoMode() {
+        XCTAssertTrue(ModoDemo.activo(argumentos: ["TurnoClase", "-demoMode"]))
+        XCTAssertFalse(ModoDemo.activo(argumentos: ["TurnoClase"]))
+        XCTAssertFalse(ModoDemo.activo(argumentos: ["-useEmulators"]))
+    }
 }

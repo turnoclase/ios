@@ -99,6 +99,7 @@ public struct BotónCircular: View {
                     .animation(.easeInOut(duration: 0.15), value: pulsado)
             )
             .contentShape(Circle())
+            .accessibilityElement(children: .ignore)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in pulsado = true }
@@ -151,6 +152,7 @@ public struct BotónCircularIcono: View {
                     .animation(.easeInOut(duration: 0.15), value: pulsado)
             )
             .contentShape(Circle())
+            .accessibilityElement(children: .ignore)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in pulsado = true }

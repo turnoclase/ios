@@ -41,19 +41,19 @@ class TurnoClaseProfesorUITests: XCTestCase {
 
         snapshot("00-NuevaAula")
 
-        app.buttons["botonEnCola"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonEnCola").firstMatch.tap()
         snapshot("01-Quedan2")
 
-        app.buttons["botonEnCola"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonEnCola").firstMatch.tap()
         snapshot("02-Quedan1")
 
-        app.buttons["botonEnCola"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonEnCola").firstMatch.tap()
         snapshot("03-Quedan0")
 
-        app.buttons["botonEnCola"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonEnCola").firstMatch.tap()
         snapshot("04-Terminado")
 
-        app.buttons["botonCodigoAula"].tap()
+        app.descendants(matching: .any).matching(identifier: "botonCodigoAula").firstMatch.tap()
         snapshot("05-Menu")
     }
 }
