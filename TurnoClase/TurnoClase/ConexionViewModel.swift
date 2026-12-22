@@ -378,13 +378,13 @@ class ConexionViewModel: ObservableObject {
         } catch {
             // Solo recrear la sesión si el token es inválido/caducado. Otros errores
             // (red, timeout) se ignoran para no cerrar la sesión guardada.
-            let code = (error as NSError).code
+            let nsError = error as NSError
             let invalido = [
                 AuthErrorCode.invalidUserToken.rawValue,
                 AuthErrorCode.userTokenExpired.rawValue,
                 AuthErrorCode.userNotFound.rawValue,
                 AuthErrorCode.userDisabled.rawValue
-            ].contains(code)
+            ].contains(nsError.code) || Self.esTokenDeRenovacionInvalido(nsError)
             guard invalido else {
                 log.error("No se pudo refrescar el token: \(error.localizedDescription)")
                 return false
@@ -399,6 +399,18 @@ class ConexionViewModel: ObservableObject {
                 return false
             }
         }
+    }
+
+    /// ¿Es el error de un token de renovación inválido?
+    /// El SDK no mapea `INVALID_REFRESH_TOKEN` a un código público: lo entrega como
+    /// error interno con la respuesta deserializada en el error subyacente.
+    private static func esTokenDeRenovacionInvalido(_ error: NSError) -> Bool {
+        guard let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError,
+              let mensajes = underlying.userInfo["FIRAuthErrorUserInfoDeserializedResponseKey"] as? [String: AnyHashable],
+              let message = mensajes["message"] as? String else {
+            return false
+        }
+        return message.uppercased().contains("INVALID_REFRESH_TOKEN")
     }
 
     private func procesarCola(_ querySnapshot: QuerySnapshot) {
