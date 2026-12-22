@@ -194,15 +194,21 @@ class AulaViewModel: ObservableObject {
                     Task { @MainActor in
                         self.uid = resultado.user.uid
                         log.info("Registrado como usuario con UID: \(self.uid ??? "[Desconocido]")")
-                         await self.refrescarTokens()
-
-                        let uidAnterior = self.leerUidAnterior()
-                        if !uidAnterior.isEmpty && uidAnterior != self.uid {
-                            self.uid = uidAnterior
-                            log.info("Ya estaba registrado con UID: \(uidAnterior)")
-                        } else {
+                         let sesionNueva = await self.refrescarTokens()
+                         if sesionNueva {
+                            // Sesión recreada tras fallo de renovación: el UID anterior
+                            // queda obsoleto; se reescribe con la sesión nueva.
+                            self.uid = Auth.auth().currentUser?.uid ?? self.uid
                             KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
-                        }
+                         } else {
+                            let uidAnterior = self.leerUidAnterior()
+                            if !uidAnterior.isEmpty && uidAnterior != self.uid {
+                                self.uid = uidAnterior
+                                log.info("Ya estaba registrado con UID: \(uidAnterior)")
+                            } else {
+                                KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
+                            }
+                         }
 
                         let codigoAulaConectada = UserDefaults.standard.string(forKey: "codigoAulaConectada") ?? ""
                         let pinConectada = UserDefaults.standard.string(forKey: "pinConectada") ?? ""
@@ -682,7 +688,12 @@ class AulaViewModel: ObservableObject {
             Task { @MainActor in
                  // El token de App Check (y el de Auth) puede seguir caducado
                  // tras días de inactividad; forzamos la renovación de ambos.
-                  await self.refrescarTokens()
+                 let sesionNueva = await self.refrescarTokens()
+                 if sesionNueva {
+                    // Sesión recreada tras fallo de renovación: reescribir el UID guardado.
+                    self.uid = Auth.auth().currentUser?.uid ?? self.uid
+                    KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
+                 }
                 let codigoAulaConectada = UserDefaults.standard.string(forKey: "codigoAulaConectada") ?? ""
                 let pinConectada = UserDefaults.standard.string(forKey: "pinConectada") ?? ""
                 if !codigoAulaConectada.isEmpty, !pinConectada.isEmpty {
@@ -702,25 +713,22 @@ class AulaViewModel: ObservableObject {
         // que corresponde al UID activo, evitando "Missing or insufficient permissions".
         if let currentUser = Auth.auth().currentUser {
             Task { @MainActor in
-                do {
-                    // Fuerza la renovación del token de Auth para que Firestore lo acepte.
-                    _ = try await currentUser.getIDToken(forcingRefresh: true)
-                    log.info("Token refrescado para UID: \(currentUser.uid)")
-                } catch {
-                    // Si el refresco falla, continuamos de todos modos; Firestore lo
-                    // rechazará y el usuario podrá reintentar de nuevo.
-                    log.error("No se pudo refrescar el token: \(error.localizedDescription)")
-                }
-
-                self.uid = currentUser.uid
-
-                // Aplicar la misma lógica de uidAnterior que en iniciar()
-                let uidAnterior = self.leerUidAnterior()
-                if !uidAnterior.isEmpty && uidAnterior != self.uid {
-                    self.uid = uidAnterior
-                    log.info("Ya estaba registrado con UID: \(uidAnterior)")
-                } else {
+                // Fuerza la renovación del token de Auth para que Firestore lo acepte.
+                let sesionNueva = await self.refrescarTokens()
+                if sesionNueva {
+                    // Sesión recreada tras fallo de renovación: reescribir el UID guardado.
+                    self.uid = Auth.auth().currentUser?.uid ?? currentUser.uid
                     KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
+                } else {
+                    self.uid = currentUser.uid
+                    // Aplicar la misma lógica de uidAnterior que en iniciar()
+                    let uidAnterior = self.leerUidAnterior()
+                    if !uidAnterior.isEmpty && uidAnterior != self.uid {
+                        self.uid = uidAnterior
+                        log.info("Ya estaba registrado con UID: \(uidAnterior)")
+                    } else {
+                        KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
+                    }
                 }
 
                 let codigoAulaConectada = UserDefaults.standard.string(forKey: "codigoAulaConectada") ?? ""
@@ -742,16 +750,21 @@ class AulaViewModel: ObservableObject {
                 Task { @MainActor in
                     self.uid = resultado.user.uid
                     log.info("Registrado como usuario con UID: \(self.uid ??? "[Desconocido]")")
-                         await self.refrescarTokens()
-
-                    // Aplicar la misma lógica de uidAnterior que en iniciar()
-                    let uidAnterior = self.leerUidAnterior()
-                    if !uidAnterior.isEmpty && uidAnterior != self.uid {
-                        self.uid = uidAnterior
-                        log.info("Ya estaba registrado con UID: \(uidAnterior)")
-                    } else {
-                        KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
-                    }
+                         let sesionNueva = await self.refrescarTokens()
+                         if sesionNueva {
+                            // Sesión recreada tras fallo de renovación: reescribir el UID guardado.
+                            self.uid = Auth.auth().currentUser?.uid ?? self.uid
+                            KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
+                         } else {
+                            // Aplicar la misma lógica de uidAnterior que en iniciar()
+                            let uidAnterior = self.leerUidAnterior()
+                            if !uidAnterior.isEmpty && uidAnterior != self.uid {
+                                self.uid = uidAnterior
+                                log.info("Ya estaba registrado con UID: \(uidAnterior)")
+                            } else {
+                                KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
+                            }
+                         }
 
                     let codigoAulaConectada = UserDefaults.standard.string(forKey: "codigoAulaConectada") ?? ""
                     let pinConectada = UserDefaults.standard.string(forKey: "pinConectada") ?? ""
@@ -918,19 +931,50 @@ class AulaViewModel: ObservableObject {
 
     // MARK: - Tokens de autenticación
 
-    // Forzar la renovación de los tokens de App Check y Auth contra el servidor.
-    // Tras días de inactividad pueden estar caducados; forzamos la renovación para que
-    // las siguientes peticiones no fallen con un token expirado y no sea necesario
-    // cerrar y reabrir la app.
-   private func refrescarTokens() async {
+   /// Forzar la renovación de los tokens de App Check y Auth contra el servidor.
+   /// Tras días de inactividad pueden estar caducados; forzamos la renovación para que
+   /// las siguientes peticiones no fallen con un token expirado y no sea necesario
+   /// cerrar y reabrir la app.
+   ///
+   /// Si el SDK rechaza la sesión (p. ej. la sesión guardada pertenece a otra
+   /// instancia del emulador), cierra la sesión y crea una cuenta anónima nueva.
+   ///
+   /// - Returns: true si la sesión se recreó (es nueva); false si se mantuvo.
+   @discardableResult
+   private func refrescarTokens() async -> Bool {
         let args = ProcessInfo.processInfo.arguments
         if !usarEmuladores(argumentos: args, enTests: NSClassFromString("XCTestCase") != nil), !args.contains("-demoMode") {
             _ = try? await AppCheck.appCheck().token(forcingRefresh: true)
         }
-         if let user = Auth.auth().currentUser {
-            _ = try? await user.getIDTokenResult(forcingRefresh: true)
-          }
-       }
+        guard let user = Auth.auth().currentUser else { return false }
+        do {
+            _ = try await user.getIDTokenResult(forcingRefresh: true)
+            return false
+        } catch {
+            // Solo recrear la sesión si el token es inválido/caducado. Otros errores
+            // (red, timeout) se ignoran para no cerrar la sesión guardada.
+            let code = (error as NSError).code
+            let invalido = [
+                AuthErrorCode.invalidUserToken.rawValue,
+                AuthErrorCode.userTokenExpired.rawValue,
+                AuthErrorCode.userNotFound.rawValue,
+                AuthErrorCode.userDisabled.rawValue
+            ].contains(code)
+            guard invalido else {
+                log.error("No se pudo refrescar el token: \(error.localizedDescription)")
+                return false
+            }
+            try? Auth.auth().signOut()
+            do {
+                _ = try await Auth.auth().signInAnonymously()
+                log.info("Sesión recreada tras fallo de renovación del token")
+                return true
+            } catch {
+                log.error("Error al recrear la sesión: \(error.localizedDescription)")
+                return false
+            }
+        }
+    }
 }
 
 // MARK: - Tipo de alerta

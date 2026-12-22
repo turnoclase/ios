@@ -196,7 +196,7 @@ class ConexionViewModel: ObservableObject {
                  // Tras días de inactividad el token de App Check puede seguir
                  // caducado; forzamos su renovación antes de reconectar.
                 await refrescarTokens()
-                uid = resultado.user.uid
+                uid = Auth.auth().currentUser?.uid ?? resultado.user.uid
                 log.info("Registrado como usuario con UID: \(uid ??? "[Desconocido]")")
                 Task { await actualizarAlumno(nombre: nombre) }
                 encolarAlumno(codigo: codigo)
@@ -358,17 +358,48 @@ class ConexionViewModel: ObservableObject {
 
     /// Forzar la renovación de los tokens de App Check y Auth contra el servidor.
     /// Tras días de inactividad pueden estar caducados y solo se renuevan si se pide
-     /// una renovación forzada; de lo contrario las peticiones siguen con un token
-     /// expirado y fallan hasta que se cierra la app y se arranca de nuevo.
-    private func refrescarTokens() async {
+    /// una renovación forzada; de lo contrario las peticiones siguen con un token
+    /// expirado y fallan hasta que se cierra la app y se arranca de nuevo.
+    ///
+    /// Si el SDK rechaza la sesión (p. ej. la sesión guardada pertenece a otra
+    /// instancia del emulador), cierra la sesión y crea una cuenta anónima nueva.
+    ///
+    /// - Returns: true si la sesión se recreó (es nueva); false si se mantuvo.
+    @discardableResult
+    private func refrescarTokens() async -> Bool {
         let args = ProcessInfo.processInfo.arguments
         if !usarEmuladores(argumentos: args, enTests: NSClassFromString("XCTestCase") != nil), !args.contains("-demoMode") {
             _ = try? await AppCheck.appCheck().token(forcingRefresh: true)
         }
-        if let user = Auth.auth().currentUser {
-             _ = try? await user.getIDTokenResult(forcingRefresh: true)
-          }
-      }
+        guard let user = Auth.auth().currentUser else { return false }
+        do {
+            _ = try await user.getIDTokenResult(forcingRefresh: true)
+            return false
+        } catch {
+            // Solo recrear la sesión si el token es inválido/caducado. Otros errores
+            // (red, timeout) se ignoran para no cerrar la sesión guardada.
+            let code = (error as NSError).code
+            let invalido = [
+                AuthErrorCode.invalidUserToken.rawValue,
+                AuthErrorCode.userTokenExpired.rawValue,
+                AuthErrorCode.userNotFound.rawValue,
+                AuthErrorCode.userDisabled.rawValue
+            ].contains(code)
+            guard invalido else {
+                log.error("No se pudo refrescar el token: \(error.localizedDescription)")
+                return false
+            }
+            try? Auth.auth().signOut()
+            do {
+                _ = try await Auth.auth().signInAnonymously()
+                log.info("Sesión recreada tras fallo de renovación del token")
+                return true
+            } catch {
+                log.error("Error al recrear la sesión: \(error.localizedDescription)")
+                return false
+            }
+        }
+    }
 
     private func procesarCola(_ querySnapshot: QuerySnapshot) {
         guard let refAula = refAula, let uid = uid else { return }
@@ -533,7 +564,7 @@ class ConexionViewModel: ObservableObject {
                  // Tras días de inactividad el token de App Check puede seguir
                  // caducado; forzamos su renovación antes de reconectar.
                 await refrescarTokens()
-                uid = resultado.user.uid
+                uid = Auth.auth().currentUser?.uid ?? resultado.user.uid
                 log.info("Registrado como usuario con UID: \(uid ??? "[Desconocido]")")
                 await actualizarAlumno(nombre: nombre)
                 encolarAlumno(codigo: codigo)
@@ -609,7 +640,7 @@ class ConexionViewModel: ObservableObject {
                     try await Auth.auth().signInAnonymously()
                 }
                 await refrescarTokens()
-                uid = resultado.user.uid
+                uid = Auth.auth().currentUser?.uid ?? resultado.user.uid
                 log.info("Registrado como usuario con UID: \(uid ??? "[Desconocido]")")
                 await actualizarAlumno(nombre: nombreEfectivo)
                 encolarAlumno(codigo: codigo)
