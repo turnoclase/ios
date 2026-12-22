@@ -16,19 +16,29 @@ class AlumnoFeatureTest: XCTestCase {
         continueAfterFailure = false
     }
 
+    // ID token de la sesión anónima del test. Las reglas del emulador (copias de las de
+    // producción) rechazan escrituras sin autenticación.
+    private var tokenTest: String = ""
+    private var uidTest: String = ""
+
     @MainActor
     func testFlujoAlumnoPuntaAPunto() async throws {
-        // 1. Lanzar la app contra los emuladores
+        // 1. Crear la sesión anónima del test (las reglas del emulador exigen token)
+        let sesion = try await sesionAutenticada()
+        tokenTest = sesion.token
+        uidTest = sesion.uid
+
+        // 2. Lanzar la app contra los emuladores
         let app = XCUIApplication()
         app.launchArguments = ["-useEmulators", "-resetTestState", "-ApplePersistenceIgnoreState", "YES", "-AppleLanguages", "(en)"]
         app.launch()
 
-        // 2. Usar un aula única para no interferir con otros tests del emulador
+        // 3. Usar un aula única para no interferir con otros tests del emulador
         let codigoAula = String(UUID().uuidString.prefix(5))
         try await escribirCodigoAula(app, codigo: codigoAula, timeout: 15)
         _ = try await sembrarAula(codigo: codigoAula)
 
-        // 3. Pulsar "conectar" — la app muestra la pantalla de turno
+        // 4. Pulsar "conectar" — la app muestra la pantalla de turno
         let botonConectar = app.descendants(matching: .any).matching(identifier: "botonConectar").firstMatch
         XCTAssertTrue(botonConectar.waitForExistence(timeout: 15), "Botón conectar no apareció")
         botonConectar.tap()
@@ -37,30 +47,62 @@ class AlumnoFeatureTest: XCTestCase {
         XCTAssertTrue(botonCodigoAula.waitForExistence(timeout: 15), "La pantalla de turno no apareció")
         XCTAssertEqual(textoVisible(botonCodigoAula), codigoAula, "El código de aula mostrado no coincide")
 
-        // 4. El alumno queda encolado y la UI muestra que es su turno
+        // 5. El alumno queda encolado y la UI muestra que es su turno
         try await esperarCola(codigo: codigoAula, timeout: 30)
         try await esperarTexto(app, identificador: "mensajeEstado", valor: "It's your turn!", timeout: 30)
 
-        // 5. El profesor atiende al alumno (borra la cola) — la app lo detecta
+        // 6. El profesor atiende al alumno (borra la cola) — la app lo detecta
         try await eliminarTodasLasColas(codigo: codigoAula)
         await esperarBotonActualizar(app, timeout: 30)
     }
 
-    // MARK: - Emulador (REST)
+    // MARK: - REST (emuladores, autenticado)
 
-    private func sembrarAula(codigo: String) async throws -> String {
-        let url = URL(string: "http://127.0.0.1:8080/v1/projects/turnoclase-eu/databases/(default)/documents/aulas")!
+    /// Firma en la Auth emulator con una cuenta anónima y devuelve el token de ID
+    /// y el UID de la sesión (los secretos del emulador no son necesarios).
+    private func sesionAutenticada() async throws -> (token: String, uid: String) {
+        let url = URL(string: "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=dummy")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["returnSecureToken": true])
+        let (data, respuesta) = try await URLSession.shared.data(for: request)
+        let status = (respuesta as? HTTPURLResponse)?.statusCode ?? -1
+        XCTAssertTrue(status == 200, "No se pudo crear la sesión anónima del test (status \(status))")
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        guard let token = json?["idToken"] as? String,
+              let uid = json?["localId"] as? String else {
+            throw NSError(domain: "AlumnoFeatureTest", code: 1)
+        }
+        return (token, uid)
+    }
+
+    private func urlEmulador(_ ruta: String) -> URL {
+        if ruta == ":runQuery" {
+            return URL(string: "http://127.0.0.1:8080/v1/projects/turnoclase-eu/databases/(default)/documents:runQuery")!
+        }
+        return URL(string: "http://127.0.0.1:8080/v1/projects/turnoclase-eu/databases/(default)/documents/\(ruta)")!
+    }
+
+    private func autenticado(_ request: inout URLRequest) {
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(tokenTest)", forHTTPHeaderField: "Authorization")
+    }
+
+    private func sembrarAula(codigo: String) async throws -> String {
+        var request = URLRequest(url: urlEmulador("profesores/\(uidTest)/aulas"))
+        request.httpMethod = "POST"
+        autenticado(&request)
         request.httpBody = try JSONSerialization.data(withJSONObject: [
             "fields": [
                 "codigo": ["stringValue": codigo],
                 "espera": ["integerValue": "5"],
+                "pin": ["stringValue": "1234"],
             ],
         ])
-        let (data, response) = try await URLSession.shared.data(for: request)
-        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200, "No se pudo sembrar el aula")
+        let (data, respuesta) = try await URLSession.shared.data(for: request)
+        let status = (respuesta as? HTTPURLResponse)?.statusCode ?? -1
+        XCTAssertTrue(status == 200 || status == 204, "No se pudo sembrar el aula (status \(status))")
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         guard let name = json?["name"] as? String else {
             throw NSError(domain: "AlumnoFeatureTest", code: 1)
@@ -69,7 +111,6 @@ class AlumnoFeatureTest: XCTestCase {
     }
 
     private func listarAulas(codigo: String) async throws -> [[String: Any]] {
-        let url = URL(string: "http://127.0.0.1:8080/v1/projects/turnoclase-eu/databases/(default)/documents:runQuery")!
         let body: [String: Any] = [
             "structuredQuery": [
                 "from": [["collectionId": "aulas", "allDescendants": true]],
@@ -82,9 +123,9 @@ class AlumnoFeatureTest: XCTestCase {
                 ],
             ],
         ]
-        var request = URLRequest(url: url)
+        var request = URLRequest(url: urlEmulador(":runQuery"))
         request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        autenticado(&request)
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let (data, _) = try await URLSession.shared.data(for: request)
         let json = try JSONSerialization.jsonObject(with: data) as? [[String: Any]]
@@ -93,16 +134,18 @@ class AlumnoFeatureTest: XCTestCase {
 
     private func listarCola(rutaAula: String) async throws -> [[String: Any]] {
         let rutaRelativa = rutaAula.replacingOccurrences(of: "projects/turnoclase-eu/databases/(default)/documents/", with: "")
-        let url = URL(string: "http://127.0.0.1:8080/v1/projects/turnoclase-eu/databases/(default)/documents/\(rutaRelativa)/cola")!
-        let (data, _) = try await URLSession.shared.data(from: url)
+        var request = URLRequest(url: urlEmulador("\(rutaRelativa)/cola"))
+        autenticado(&request)
+        let (data, _) = try await URLSession.shared.data(for: request)
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         return json?["documents"] as? [[String: Any]] ?? []
     }
 
     private func eliminarDocumento(_ rutaCompleja: String) async throws {
-        let url = URL(string: "http://127.0.0.1:8080/v1/projects/turnoclase-eu/databases/(default)/documents/\(rutaCompleja.replacingOccurrences(of: "projects/turnoclase-eu/databases/(default)/documents/", with: ""))")!
-        var request = URLRequest(url: url)
+        let rutaRelativa = rutaCompleja.replacingOccurrences(of: "projects/turnoclase-eu/databases/(default)/documents/", with: "")
+        var request = URLRequest(url: urlEmulador(rutaRelativa))
         request.httpMethod = "DELETE"
+        autenticado(&request)
         _ = try await URLSession.shared.data(for: request)
     }
 
