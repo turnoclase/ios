@@ -45,7 +45,8 @@ struct ContentView: View {
                 onSeleccionar: { aula in
                     vm.codigoAula = aula.codigo
                 },
-                onCerrar: { mostrandoHistorico = false }
+                onCerrar: { mostrandoHistorico = false },
+                codigoActual: vm.codigoAulaActual
             )
         }
     }
@@ -70,7 +71,8 @@ struct ContentView: View {
                     // Panel del histórico de aulas (lado izquierdo)
                     HistoricoPanel(
                         historico: $vm.historicoAulas,
-                        onSeleccionar: { aula in vm.codigoAula = aula.codigo }
+                        onSeleccionar: { aula in vm.codigoAula = aula.codigo },
+                        codigoActual: vm.codigoAulaActual
                     )
                     .frame(width: leftRect.width, height: leftRect.height)
                     .position(x: leftRect.midX, y: leftRect.midY)

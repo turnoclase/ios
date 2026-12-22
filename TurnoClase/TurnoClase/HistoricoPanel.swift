@@ -31,6 +31,8 @@ struct HistoricoPanel: View {
     @Binding var historico: [AulaHistorico]
     /// Llamado al tocar la fila de un aula (sin cerrar ninguna vista).
     let onSeleccionar: (AulaHistorico) -> Void
+    /// Código del aula actualmente conectada (para resaltar su badge).
+    let codigoActual: String
 
     @State private var modoEdicion: EditMode = .inactive
     @State private var mostrarAlerta: Bool = false
@@ -127,6 +129,7 @@ struct HistoricoPanel: View {
                 if #available(iOS 26, *) {
                     FilaAula26(
                         aula: aula,
+                        esActual: aula.codigo == codigoActual,
                         onSeleccionar: {
                             onSeleccionar(aula)
                         },
@@ -146,6 +149,7 @@ struct HistoricoPanel: View {
                 } else {
                     FilaAulaLegacy(
                         aula: aula,
+                        esActual: aula.codigo == codigoActual,
                         onSeleccionar: {
                             onSeleccionar(aula)
                         },

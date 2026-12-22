@@ -638,6 +638,7 @@ class ConexionViewModel: ObservableObject {
     private func abandonarCola() {
         // Volver atrás de inmediato, sin esperar a la red
         mostrandoTurno = false
+        codigoAulaActual = ""
 
         // Intentar borrar la posición en segundo plano (best-effort)
         guard let refPosicion = refPosicion else { return }

@@ -102,19 +102,23 @@ struct HistoricoAulasView: View {
     @Binding var historico: [AulaHistorico]
     let onSeleccionar: (AulaHistorico) -> Void
     let onCerrar: () -> Void
+    /// Código del aula actualmente conectada (para resaltar su badge).
+    let codigoActual: String
 
     var body: some View {
         if #available(iOS 26, *) {
             HistoricoAulasView26(
                 historico: $historico,
                 onSeleccionar: onSeleccionar,
-                onCerrar: onCerrar
+                onCerrar: onCerrar,
+                codigoActual: codigoActual
             )
         } else {
             HistoricoAulasViewLegacy(
                 historico: $historico,
                 onSeleccionar: onSeleccionar,
-                onCerrar: onCerrar
+                onCerrar: onCerrar,
+                codigoActual: codigoActual
             )
         }
     }
@@ -126,6 +130,7 @@ private struct HistoricoAulasViewLegacy: View {
     @Binding var historico: [AulaHistorico]
     let onSeleccionar: (AulaHistorico) -> Void
     let onCerrar: () -> Void
+    let codigoActual: String
 
     @State private var aulaParaEtiquetar: AulaHistorico? = nil
     @State private var mostrandoAlerta: Bool = false
@@ -186,6 +191,7 @@ private struct HistoricoAulasViewLegacy: View {
             ForEach($historico) { $aula in
                 FilaAulaLegacy(
                     aula: aula,
+                    esActual: aula.codigo == codigoActual,
                     onSeleccionar: {
                         onSeleccionar(aula)
                         onCerrar()
@@ -224,6 +230,7 @@ private struct HistoricoAulasViewLegacy: View {
 // Fila que lee editMode directamente del entorno de la List
 struct FilaAulaLegacy: View {
     let aula: AulaHistorico
+    let esActual: Bool
     let onSeleccionar: () -> Void
     let onEtiquetar: () -> Void
 
@@ -233,9 +240,9 @@ struct FilaAulaLegacy: View {
         HStack(spacing: 12) {
             Text(aula.codigo)
                 .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(.black)
+                .foregroundColor(esActual ? .white : .black)
                 .frame(width: 88, height: 32)
-                .background(Capsule().foregroundColor(.gris))
+                .background(Capsule().foregroundColor(esActual ? .rojo : .gris))
                 .onTapGesture {
                     guard editMode?.wrappedValue == .inactive else { return }
                     onSeleccionar()
@@ -271,6 +278,7 @@ private struct HistoricoAulasView26: View {
     @Binding var historico: [AulaHistorico]
     let onSeleccionar: (AulaHistorico) -> Void
     let onCerrar: () -> Void
+    let codigoActual: String
 
     @State private var aulaParaEtiquetar: AulaHistorico? = nil
     @State private var mostrandoAlerta: Bool = false
@@ -334,6 +342,7 @@ private struct HistoricoAulasView26: View {
             ForEach($historico) { $aula in
                 FilaAula26(
                     aula: aula,
+                    esActual: aula.codigo == codigoActual,
                     onSeleccionar: {
                         onSeleccionar(aula)
                         onCerrar()
@@ -374,6 +383,7 @@ private struct HistoricoAulasView26: View {
 @available(iOS 26, *)
 struct FilaAula26: View {
     let aula: AulaHistorico
+    let esActual: Bool
     let onSeleccionar: () -> Void
     let onEtiquetar: () -> Void
 
@@ -383,9 +393,9 @@ struct FilaAula26: View {
         HStack(spacing: 12) {
             Text(aula.codigo)
                 .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(.black)
+                .foregroundColor(esActual ? .white : .black)
                 .frame(width: 88, height: 32)
-                .background(Capsule().foregroundColor(.gris))
+                .background(Capsule().foregroundColor(esActual ? .rojo : .gris))
                 .onTapGesture {
                     guard editMode?.wrappedValue == .inactive else { return }
                     onSeleccionar()
