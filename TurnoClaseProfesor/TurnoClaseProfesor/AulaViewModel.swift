@@ -194,21 +194,8 @@ class AulaViewModel: ObservableObject {
                     Task { @MainActor in
                         self.uid = resultado.user.uid
                         log.info("Registrado como usuario con UID: \(self.uid ??? "[Desconocido]")")
-                         let sesionNueva = await self.refrescarTokens()
-                         if sesionNueva {
-                            // Sesión recreada tras fallo de renovación: el UID anterior
-                            // queda obsoleto; se reescribe con la sesión nueva.
-                            self.uid = Auth.auth().currentUser?.uid ?? self.uid
-                            KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
-                         } else {
-                            let uidAnterior = self.leerUidAnterior()
-                            if !uidAnterior.isEmpty && uidAnterior != self.uid {
-                                self.uid = uidAnterior
-                                log.info("Ya estaba registrado con UID: \(uidAnterior)")
-                            } else {
-                                KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
-                            }
-                         }
+                        _ = await self.refrescarTokens()
+                        self.resolverUidPersistente()
 
                         let codigoAulaConectada = UserDefaults.standard.string(forKey: "codigoAulaConectada") ?? ""
                         let pinConectada = UserDefaults.standard.string(forKey: "pinConectada") ?? ""
@@ -688,12 +675,8 @@ class AulaViewModel: ObservableObject {
             Task { @MainActor in
                  // El token de App Check (y el de Auth) puede seguir caducado
                  // tras días de inactividad; forzamos la renovación de ambos.
-                 let sesionNueva = await self.refrescarTokens()
-                 if sesionNueva {
-                    // Sesión recreada tras fallo de renovación: reescribir el UID guardado.
-                    self.uid = Auth.auth().currentUser?.uid ?? self.uid
-                    KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
-                 }
+                 _ = await self.refrescarTokens()
+                 self.resolverUidPersistente()
                 let codigoAulaConectada = UserDefaults.standard.string(forKey: "codigoAulaConectada") ?? ""
                 let pinConectada = UserDefaults.standard.string(forKey: "pinConectada") ?? ""
                 if !codigoAulaConectada.isEmpty, !pinConectada.isEmpty {
@@ -711,25 +694,11 @@ class AulaViewModel: ObservableObject {
         // falló pero Firebase Auth ya tiene un usuario en caché del arranque anterior).
         // Forzar el refresco del token garantiza que Firestore recibirá un JWT fresco
         // que corresponde al UID activo, evitando "Missing or insufficient permissions".
-        if let currentUser = Auth.auth().currentUser {
+        if Auth.auth().currentUser != nil {
             Task { @MainActor in
                 // Fuerza la renovación del token de Auth para que Firestore lo acepte.
-                let sesionNueva = await self.refrescarTokens()
-                if sesionNueva {
-                    // Sesión recreada tras fallo de renovación: reescribir el UID guardado.
-                    self.uid = Auth.auth().currentUser?.uid ?? currentUser.uid
-                    KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
-                } else {
-                    self.uid = currentUser.uid
-                    // Aplicar la misma lógica de uidAnterior que en iniciar()
-                    let uidAnterior = self.leerUidAnterior()
-                    if !uidAnterior.isEmpty && uidAnterior != self.uid {
-                        self.uid = uidAnterior
-                        log.info("Ya estaba registrado con UID: \(uidAnterior)")
-                    } else {
-                        KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
-                    }
-                }
+                _ = await self.refrescarTokens()
+                self.resolverUidPersistente()
 
                 let codigoAulaConectada = UserDefaults.standard.string(forKey: "codigoAulaConectada") ?? ""
                 let pinConectada = UserDefaults.standard.string(forKey: "pinConectada") ?? ""
@@ -750,21 +719,8 @@ class AulaViewModel: ObservableObject {
                 Task { @MainActor in
                     self.uid = resultado.user.uid
                     log.info("Registrado como usuario con UID: \(self.uid ??? "[Desconocido]")")
-                         let sesionNueva = await self.refrescarTokens()
-                         if sesionNueva {
-                            // Sesión recreada tras fallo de renovación: reescribir el UID guardado.
-                            self.uid = Auth.auth().currentUser?.uid ?? self.uid
-                            KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
-                         } else {
-                            // Aplicar la misma lógica de uidAnterior que en iniciar()
-                            let uidAnterior = self.leerUidAnterior()
-                            if !uidAnterior.isEmpty && uidAnterior != self.uid {
-                                self.uid = uidAnterior
-                                log.info("Ya estaba registrado con UID: \(uidAnterior)")
-                            } else {
-                                KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
-                            }
-                         }
+                    _ = await self.refrescarTokens()
+                    self.resolverUidPersistente()
 
                     let codigoAulaConectada = UserDefaults.standard.string(forKey: "codigoAulaConectada") ?? ""
                     let pinConectada = UserDefaults.standard.string(forKey: "pinConectada") ?? ""
@@ -908,6 +864,20 @@ class AulaViewModel: ObservableObject {
             return uidLocal
         }
         return KeychainHelper.leer(clave: "uidAnterior") ?? ""
+    }
+
+    /// Resuelve el UID persistente del profesor desde el Keychain. Nunca sobrescribe
+    /// el UID guardado: si existe uno, lo conserva. Solo escribe el Keychain cuando no
+    /// hay ningún UID persistente (primer arranque o estado reseteado explícitamente).
+    private func resolverUidPersistente() {
+        self.uid = Auth.auth().currentUser?.uid ?? self.uid
+        let uidPersistente = self.leerUidAnterior()
+        if uidPersistente.isEmpty {
+            KeychainHelper.guardar(self.uid ?? "", clave: "uidAnterior")
+            return
+        }
+        self.uid = uidPersistente
+        log.info("Ya estaba registrado con UID: \(uidPersistente)")
     }
 
     func feedbackTactilLigero() {
